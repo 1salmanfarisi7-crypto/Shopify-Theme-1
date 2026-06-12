@@ -1,0 +1,78 @@
+{% comment %}
+  Section: Collection Banner
+  Shows collection hero image, title and description
+{% endcomment %}
+
+{% if section.settings.show_banner %}
+  <section class="collection-banner" {{ section.shopify_attributes }}>
+    {% if collection.image or section.settings.custom_image %}
+      {% assign banner_image = section.settings.custom_image | default: collection.image %}
+      <div class="collection-banner-media">
+        <img
+          src="{{ banner_image | image_url: width: 1920 }}"
+          srcset="{{ banner_image | image_url: width: 800 }} 800w, {{ banner_image | image_url: width: 1280 }} 1280w, {{ banner_image | image_url: width: 1920 }} 1920w"
+          sizes="100vw"
+          alt="{{ collection.title }}"
+          loading="eager"
+          fetchpriority="high"
+        >
+        <div class="collection-banner-overlay"></div>
+      </div>
+    {% endif %}
+
+    <div class="container collection-banner-content {% unless collection.image or section.settings.custom_image %}no-image{% endunless %}">
+      <nav class="breadcrumbs collection-breadcrumbs" aria-label="Breadcrumb">
+        <ol role="list">
+          <li><a href="/">Home</a></li>
+          <li aria-hidden="true"><span>/</span></li>
+          <li><span aria-current="page">{{ collection.title }}</span></li>
+        </ol>
+      </nav>
+      <h1 class="collection-title">{{ collection.title }}</h1>
+      {% if collection.description != blank and section.settings.show_description %}
+        <div class="collection-description rte">{{ collection.description }}</div>
+      {% endif %}
+      <p class="collection-count">{{ collection.products_count }} products</p>
+    </div>
+  </section>
+{% endif %}
+
+<style>
+.collection-banner { position: relative; overflow: hidden; }
+.collection-banner-media { position: relative; }
+.collection-banner-media img { width: 100%; height: 320px; object-fit: cover; }
+@media (min-width: 768px) { .collection-banner-media img { height: 420px; } }
+.collection-banner-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); }
+.collection-banner-content {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+}
+.collection-banner-content.no-image {
+  position: static;
+  transform: none;
+  padding-block: 3rem 2rem;
+  color: var(--color-text);
+}
+.collection-breadcrumbs { margin-bottom: 0.875rem; }
+.breadcrumbs ol { display: flex; align-items: center; gap: 0.5rem; list-style: none; }
+.breadcrumbs a, .breadcrumbs span { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
+.breadcrumbs a:hover { opacity: 1; }
+.collection-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 300; letter-spacing: -0.02em; margin-bottom: 0.75rem; }
+.collection-description { font-size: var(--text-base); opacity: 0.8; max-width: 560px; line-height: 1.65; margin-bottom: 0.75rem; }
+.collection-count { font-size: var(--text-xs); opacity: 0.55; text-transform: uppercase; letter-spacing: 0.08em; }
+</style>
+
+{% schema %}
+{
+  "name": "Collection Banner",
+  "settings": [
+    { "type": "checkbox", "id": "show_banner", "label": "Show banner", "default": true },
+    { "type": "checkbox", "id": "show_description", "label": "Show description", "default": true },
+    { "type": "image_picker", "id": "custom_image", "label": "Custom banner image" }
+  ],
+  "presets": [{ "name": "Collection Banner" }]
+}
+{% endschema %}

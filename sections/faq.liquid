@@ -1,0 +1,254 @@
+{% comment %}
+  Section: FAQ
+  Accordion FAQ with multiple layouts: single-col, two-col
+{% endcomment %}
+
+<section
+  class="faq-section section-padding"
+  style="background: {{ section.settings.bg_color | default: 'var(--color-background)' }};"
+  {{ section.shopify_attributes }}
+>
+  <div class="container">
+    <div class="faq-inner {% if section.settings.layout == 'side-by-side' %}faq-inner--side{% endif %}">
+
+      <!-- Header -->
+      <div class="faq-header reveal">
+        {% if section.settings.eyebrow != blank %}
+          <p class="section-eyebrow">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        {% if section.settings.heading != blank %}
+          <h2 class="text-display-sm">{{ section.settings.heading }}</h2>
+        {% endif %}
+        {% if section.settings.subheading != blank %}
+          <p class="faq-subheading">{{ section.settings.subheading }}</p>
+        {% endif %}
+        {% if section.settings.btn_label != blank %}
+          <a href="{{ section.settings.btn_link | default: '/pages/contact' }}" class="btn btn-outline" style="margin-top:2rem;">
+            {{ section.settings.btn_label }}
+          </a>
+        {% endif %}
+      </div>
+
+      <!-- Accordion -->
+      {% if section.blocks.size > 0 %}
+        <div
+          class="faq-list reveal reveal-delay-1"
+          x-data="{ openIndex: {% if section.settings.first_open %}0{% else %}null{% endif %} }"
+        >
+          {% for block in section.blocks %}
+            {% if block.type == 'faq_item' %}
+              <div
+                class="accordion-item"
+                {{ block.shopify_attributes }}
+              >
+                <button
+                  class="accordion-trigger"
+                  @click="openIndex = openIndex === {{ forloop.index0 }} ? null : {{ forloop.index0 }}"
+                  :aria-expanded="openIndex === {{ forloop.index0 }}"
+                  aria-controls="faq-answer-{{ section.id }}-{{ forloop.index0 }}"
+                  id="faq-question-{{ section.id }}-{{ forloop.index0 }}"
+                >
+                  <span>{{ block.settings.question }}</span>
+                  <svg
+                    class="accordion-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                </button>
+                <div
+                  class="accordion-content"
+                  id="faq-answer-{{ section.id }}-{{ forloop.index0 }}"
+                  role="region"
+                  aria-labelledby="faq-question-{{ section.id }}-{{ forloop.index0 }}"
+                  x-show="openIndex === {{ forloop.index0 }}"
+                  x-transition:enter="transition ease-out duration-250"
+                  x-transition:enter-start="opacity-0 -translate-y-2"
+                  x-transition:enter-end="opacity-100 translate-y-0"
+                  x-transition:leave="transition ease-in duration-150"
+                  x-transition:leave-start="opacity-100"
+                  x-transition:leave-end="opacity-0"
+                  style="display:none;"
+                >
+                  <div class="accordion-inner rte">{{ block.settings.answer }}</div>
+                </div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+</section>
+
+<style>
+.faq-inner { display: grid; grid-template-columns: 1fr; gap: 3rem; }
+@media (min-width: 1024px) {
+  .faq-inner--side { grid-template-columns: 380px 1fr; gap: 5rem; align-items: start; }
+  .faq-inner--side .faq-header { position: sticky; top: calc(var(--header-height, 72px) + 2rem); }
+}
+
+.faq-header { max-width: 480px; }
+.faq-subheading { color: var(--color-text-muted); font-size: var(--text-lg); margin-top: 1rem; line-height: 1.65; }
+.faq-list { max-width: 720px; }
+.faq-inner--side .faq-list { max-width: 100%; }
+
+.accordion-item { border-bottom: 1px solid var(--color-border); }
+.accordion-item:first-child { border-top: 1px solid var(--color-border); }
+.accordion-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 1.375rem 0;
+  font-size: var(--text-base);
+  font-weight: 500;
+  text-align: left;
+  gap: 1rem;
+  color: var(--color-text);
+  transition: color var(--transition-fast);
+}
+.accordion-trigger:hover { color: var(--color-accent); }
+.accordion-trigger[aria-expanded="true"] { color: var(--color-accent); }
+.accordion-trigger[aria-expanded="true"] .accordion-icon { transform: rotate(45deg); color: var(--color-accent); }
+.accordion-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  transition: transform var(--transition-base);
+  color: var(--color-text-muted);
+}
+.accordion-inner {
+  padding-bottom: 1.375rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  line-height: 1.75;
+}
+.accordion-inner p + p { margin-top: 0.75em; }
+.accordion-inner a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+</style>
+
+{% schema %}
+{
+  "name": "FAQ",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "FAQ"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Frequently Asked Questions"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "text",
+      "id": "btn_label",
+      "label": "Contact CTA button label",
+      "default": "Still have questions? Contact us"
+    },
+    {
+      "type": "url",
+      "id": "btn_link",
+      "label": "CTA button link"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        {
+          "value": "stacked",
+          "label": "Stacked (centered)"
+        },
+        {
+          "value": "side-by-side",
+          "label": "Side by side"
+        }
+      ],
+      "default": "side-by-side"
+    },
+    {
+      "type": "checkbox",
+      "id": "first_open",
+      "label": "Open first item by default",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#FFFFFF"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq_item",
+      "name": "FAQ Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "What is your return policy?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>We offer a 30-day hassle-free return policy. Items must be in their original condition and packaging. Simply contact our support team to initiate a return.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ",
+      "blocks": [
+        {
+          "type": "faq_item",
+          "settings": {
+            "question": "What is your return policy?",
+            "answer": "<p>We offer a 30-day hassle-free return policy. Items must be in their original condition and packaging.</p>"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "question": "How long does shipping take?",
+            "answer": "<p>Standard shipping takes 3\u20135 business days. Express shipping options are available at checkout.</p>"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "question": "Do you ship internationally?",
+            "answer": "<p>Yes, we ship to over 40 countries. International shipping times vary by destination.</p>"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "question": "How can I track my order?",
+            "answer": "<p>Once your order ships, you'll receive a tracking number by email. You can also track your order in your account dashboard.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

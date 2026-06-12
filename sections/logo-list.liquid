@@ -1,0 +1,213 @@
+{% comment %}
+  Section: Logo List
+  Brand logos with optional Swiper carousel, as-seen-in style
+{% endcomment %}
+
+<section
+  class="logo-list-section"
+  style="background: {{ section.settings.bg_color | default: 'var(--color-background)' }}; padding-block: {{ section.settings.padding | default: '3rem' }};"
+  id="logos-{{ section.id }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="container">
+    {% if section.settings.heading != blank %}
+      <p class="logo-list-heading reveal">{{ section.settings.heading }}</p>
+    {% endif %}
+
+    {% if section.settings.layout == 'carousel' %}
+      <div class="swiper logo-swiper reveal" data-swiper data-swiper-id="logos-{{ section.id }}">
+        <div class="swiper-wrapper">
+          {% for block in section.blocks %}
+            {% if block.type == 'logo' %}
+              <div class="swiper-slide logo-slide" {{ block.shopify_attributes }}>
+                {% render 'logo-item', block: block, section: section %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <div class="logo-grid reveal">
+        {% for block in section.blocks %}
+          {% if block.type == 'logo' %}
+            <div {{ block.shopify_attributes }}>
+              {% render 'logo-item', block: block, section: section %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+.logo-list-heading {
+  text-align: center;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-text-muted);
+  margin-bottom: 2.5rem;
+}
+.logo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem 3.5rem;
+}
+.logo-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.45;
+  transition: opacity var(--transition-base), filter var(--transition-base);
+  filter: grayscale(100%);
+}
+.logo-item:hover { opacity: 1; filter: grayscale(0%); }
+.logo-item img { max-height: {{ section.settings.logo_height | default: 36 }}px; width: auto; object-fit: contain; }
+.logo-item-text {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* Carousel */
+.logo-swiper { overflow: hidden; }
+.logo-slide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  padding: 0 2rem;
+}
+</style>
+
+{% schema %}
+{
+  "name": "Logo List",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "As Seen In"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        }
+      ],
+      "default": "grid"
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "label": "Logo height (px)",
+      "min": 20,
+      "max": 80,
+      "step": 4,
+      "default": 36
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "select",
+      "id": "padding",
+      "label": "Section padding",
+      "options": [
+        {
+          "value": "2rem",
+          "label": "Small"
+        },
+        {
+          "value": "3rem",
+          "label": "Medium"
+        },
+        {
+          "value": "5rem",
+          "label": "Large"
+        }
+      ],
+      "default": "3rem"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "logo",
+      "name": "Logo",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Logo image"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Brand name",
+          "default": "Brand Name"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link (optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Logo List",
+      "blocks": [
+        {
+          "type": "logo",
+          "settings": {
+            "alt": "Vogue"
+          }
+        },
+        {
+          "type": "logo",
+          "settings": {
+            "alt": "Harper's Bazaar"
+          }
+        },
+        {
+          "type": "logo",
+          "settings": {
+            "alt": "Elle"
+          }
+        },
+        {
+          "type": "logo",
+          "settings": {
+            "alt": "Forbes"
+          }
+        },
+        {
+          "type": "logo",
+          "settings": {
+            "alt": "NYT Style"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,289 @@
+{% comment %}
+  Section: Featured Collection
+  Product grid or slider with filters, customizable layout
+{% endcomment %}
+
+{% assign collection = section.settings.collection %}
+{% assign product_limit = section.settings.products_per_row | times: section.settings.rows %}
+
+<section
+  class="featured-collection section-padding"
+  id="fc-{{ section.id }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="container">
+    <!-- Header -->
+    {% if section.settings.show_header %}
+      <div class="fc-header reveal">
+        {% if section.settings.eyebrow != blank %}
+          <p class="section-eyebrow">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <div class="fc-header-row">
+          <h2 class="text-display-sm">
+            {{ section.settings.heading | default: collection.title | default: 'Featured Collection' }}
+          </h2>
+          {% if section.settings.show_view_all and collection != blank %}
+            <a href="{{ collection.url }}" class="fc-view-all btn btn-ghost">
+              View All
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          {% endif %}
+        </div>
+        {% if section.settings.subheading != blank %}
+          <p class="fc-subheading">{{ section.settings.subheading }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <!-- Products -->
+    {% if section.settings.layout == 'slider' %}
+      <div class="swiper fc-swiper" data-swiper data-swiper-id="fc-{{ section.id }}">
+        <div class="swiper-wrapper">
+          {% if collection != blank %}
+            {% for product in collection.products limit: section.settings.products_count %}
+              <div class="swiper-slide">
+                {% render 'product-card', product: product, show_quick_add: section.settings.show_quick_add %}
+              </div>
+            {% else %}
+              {% for i in (1..section.settings.products_count) %}
+                <div class="swiper-slide">
+                  {% render 'product-card-placeholder' %}
+                </div>
+              {% endfor %}
+            {% endfor %}
+          {% else %}
+            {% for i in (1..6) %}
+              <div class="swiper-slide">
+                {% render 'product-card-placeholder' %}
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+        <div class="swiper-pagination fc-pagination"></div>
+        <button class="swiper-button-prev"></button>
+        <button class="swiper-button-next"></button>
+      </div>
+
+    {% else %}
+      <div
+        class="fc-grid"
+        style="--cols: {{ section.settings.products_per_row }}; --cols-mobile: {{ section.settings.products_per_row_mobile | default: 2 }};"
+      >
+        {% if collection != blank %}
+          {% for product in collection.products limit: product_limit %}
+            <div class="reveal" style="animation-delay: {{ forloop.index0 | times: 0.07 }}s">
+              {% render 'product-card', product: product, show_quick_add: section.settings.show_quick_add %}
+            </div>
+          {% else %}
+            {% for i in (1..product_limit) %}
+              {% render 'product-card-placeholder' %}
+            {% endfor %}
+          {% endfor %}
+        {% else %}
+          {% for i in (1..product_limit) %}
+            {% render 'product-card-placeholder' %}
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      {% if section.settings.show_view_all and collection != blank and collection.products_count > product_limit %}
+        <div class="fc-footer reveal">
+          <a href="{{ collection.url }}" class="btn btn-outline btn-lg">
+            View All {{ collection.title }}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+
+<style>
+.fc-header { margin-bottom: 3rem; }
+.fc-header-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.fc-view-all { font-size: var(--text-sm); gap: 0.5rem; }
+.fc-subheading { color: var(--color-text-muted); font-size: var(--text-lg); margin-top: 0.75rem; max-width: 560px; }
+.fc-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols-mobile, 2), 1fr);
+  gap: 1.25rem;
+}
+@media (min-width: 640px) { .fc-grid { gap: 1.5rem; } }
+@media (min-width: 1024px) {
+  .fc-grid {
+    grid-template-columns: repeat(var(--cols, 4), 1fr);
+    gap: 2rem;
+  }
+}
+.fc-footer { text-align: center; margin-top: 3rem; }
+
+/* Slider */
+.fc-swiper { padding-bottom: 3rem !important; overflow: visible !important; }
+.fc-swiper .swiper-slide { width: calc((100% - 3rem) / {{ section.settings.products_per_row | minus: 1 | at_least: 1 }}); }
+@media (max-width: 1023px) { .fc-swiper .swiper-slide { width: 280px; } }
+@media (max-width: 767px) { .fc-swiper .swiper-slide { width: 220px; } }
+</style>
+
+<script>
+(function () {
+  window.LuxeTheme = window.LuxeTheme || {};
+  window.LuxeTheme.swipers = window.LuxeTheme.swipers || {};
+
+  function initFCSwiper() {
+    const el = document.querySelector('#fc-{{ section.id }} .fc-swiper');
+    if (!el || typeof Swiper === 'undefined') return;
+    const id = 'fc-{{ section.id }}';
+    if (window.LuxeTheme.swipers[id]) window.LuxeTheme.swipers[id].destroy(true, true);
+
+    window.LuxeTheme.swipers[id] = new Swiper(el, {
+      slidesPerView: 'auto',
+      spaceBetween: {{ section.settings.layout == 'slider' ? 24 : 0 }},
+      loop: false,
+      grabCursor: true,
+      keyboard: { enabled: true },
+      pagination: { el: el.parentElement.querySelector('.fc-pagination'), clickable: true },
+      navigation: {
+        nextEl: el.parentElement.querySelector('.swiper-button-next'),
+        prevEl: el.parentElement.querySelector('.swiper-button-prev')
+      },
+      autoplay: {% if section.settings.autoplay %}{ delay: 4000, disableOnInteraction: true }{% else %}false{% endif %},
+      breakpoints: {
+        640:  { spaceBetween: 20 },
+        1024: { spaceBetween: 28 }
+      }
+    });
+  }
+
+  {% if section.settings.layout == 'slider' %}
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFCSwiper);
+  } else {
+    initFCSwiper();
+  }
+  document.addEventListener('shopify:section:load', (e) => { if (e.target.id === 'shopify-section-{{ section.id }}') initFCSwiper(); });
+  document.addEventListener('shopify:section:unload', (e) => {
+    const id = 'fc-{{ section.id }}';
+    if (window.LuxeTheme.swipers[id]) { window.LuxeTheme.swipers[id].destroy(true, true); delete window.LuxeTheme.swipers[id]; }
+  });
+  {% endif %}
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Featured Collection",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "header",
+      "content": "Header"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_header",
+      "label": "Show section header",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Featured Collection"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show 'View all' button",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "grid", "label": "Grid" },
+        { "value": "slider", "label": "Slider" }
+      ],
+      "default": "grid"
+    },
+    {
+      "type": "range",
+      "id": "products_per_row",
+      "label": "Products per row (desktop)",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "products_per_row_mobile",
+      "label": "Products per row (mobile)",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "rows",
+      "label": "Rows (grid layout)",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "products_count",
+      "label": "Products to show (slider)",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Slider autoplay",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_add",
+      "label": "Show quick add button",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Collection",
+      "settings": {
+        "heading": "Featured Collection",
+        "layout": "grid",
+        "products_per_row": 4,
+        "rows": 1
+      }
+    }
+  ]
+}
+{% endschema %}

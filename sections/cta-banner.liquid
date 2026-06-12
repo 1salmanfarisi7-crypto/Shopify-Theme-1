@@ -1,0 +1,174 @@
+{% comment %}
+  Section: CTA Banner
+  Bold call-to-action with optional image, gradient, or color backgrounds
+{% endcomment %}
+
+<section
+  class="cta-banner-section"
+  style="{% if section.settings.image %}background-image: url('{{ section.settings.image | image_url: width: 1920 }}'); background-size: cover; background-position: {{ section.settings.image_position | default: 'center' }};{% else %}background: {{ section.settings.bg_color | default: '#C9A96E' }};{% endif %}"
+  {{ section.shopify_attributes }}
+>
+  {% if section.settings.image %}
+    <div style="position:absolute;inset:0;background:{{ section.settings.overlay_color | default: '#0A0A0A' }};opacity:{{ section.settings.overlay_opacity | default: 0.5 }};"></div>
+  {% endif %}
+
+  <div class="container">
+    <div class="cta-banner-inner reveal" style="text-align:{{ section.settings.alignment | default: 'center' }};">
+      {% if section.settings.eyebrow != blank %}
+        <p class="cta-banner-eyebrow">{{ section.settings.eyebrow }}</p>
+      {% endif %}
+      {% if section.settings.heading != blank %}
+        <h2 class="cta-banner-heading">{{ section.settings.heading }}</h2>
+      {% endif %}
+      {% if section.settings.subheading != blank %}
+        <p class="cta-banner-subheading">{{ section.settings.subheading }}</p>
+      {% endif %}
+      {% if section.settings.btn_label != blank %}
+        <div class="cta-banner-actions">
+          <a href="{{ section.settings.btn_link | default: '#' }}" class="btn btn-lg {{ section.settings.btn_style | default: 'btn-surface' }}">
+            {{ section.settings.btn_label }}
+          </a>
+          {% if section.settings.btn_label_2 != blank %}
+            <a href="{{ section.settings.btn_link_2 | default: '#' }}" class="btn btn-lg btn-ghost-white">
+              {{ section.settings.btn_label_2 }}
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<style>
+.cta-banner-section {
+  position: relative;
+  padding-block: clamp(4rem, 8vw, 7rem);
+  overflow: hidden;
+}
+.cta-banner-inner { position: relative; z-index: 1; max-width: 720px; margin-inline: auto; }
+.cta-banner-inner[style*="left"] { margin-left: 0; }
+.cta-banner-eyebrow { font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--color-accent); margin-bottom: 1rem; }
+.cta-banner-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  font-weight: 300;
+  color: white;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  margin-bottom: 1.25rem;
+}
+.cta-banner-subheading { font-size: var(--text-xl); color: rgba(255,255,255,0.7); margin-bottom: 2.5rem; line-height: 1.5; }
+.cta-banner-actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+.cta-banner-inner[style*="left"] .cta-banner-actions { justify-content: flex-start; }
+</style>
+
+{% schema %}
+{
+  "name": "CTA Banner",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Ready to Elevate Your Style?"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Shop our latest collection and discover pieces you'll love for years."
+    },
+    {
+      "type": "text",
+      "id": "btn_label",
+      "label": "Button label",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "btn_link",
+      "label": "Button link"
+    },
+    {
+      "type": "select",
+      "id": "btn_style",
+      "label": "Button style",
+      "options": [
+        { "value": "btn-surface", "label": "White" },
+        { "value": "btn-accent", "label": "Accent" },
+        { "value": "btn-outline", "label": "Outline" }
+      ],
+      "default": "btn-surface"
+    },
+    {
+      "type": "text",
+      "id": "btn_label_2",
+      "label": "Secondary button"
+    },
+    {
+      "type": "url",
+      "id": "btn_link_2",
+      "label": "Secondary button link"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Content alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#0A0A0A"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background image"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position",
+      "options": [
+        { "value": "center", "label": "Center" },
+        { "value": "top", "label": "Top" },
+        { "value": "bottom", "label": "Bottom" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#0A0A0A"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0, "max": 0.9, "step": 0.05, "default": 0.5
+    }
+  ],
+  "presets": [
+    {
+      "name": "CTA Banner",
+      "settings": {
+        "heading": "Ready to Elevate Your Style?",
+        "subheading": "Shop our latest collection and discover pieces you'll love for years.",
+        "btn_label": "Shop Now"
+      }
+    }
+  ]
+}
+{% endschema %}

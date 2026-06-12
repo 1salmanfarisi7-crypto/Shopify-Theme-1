@@ -1,0 +1,269 @@
+{% comment %}
+  Section: Collection Main
+  Full collection page with sidebar filters, sorting, product grid, load more
+{% endcomment %}
+
+{% assign sort_by = collection.sort_by | default: collection.default_sort_by %}
+{% assign current_filters = collection.filters %}
+
+<section
+  class="collection-main"
+  id="collection-main-{{ section.id }}"
+  {{ section.shopify_attributes }}
+  x-data="collectionPage()"
+>
+  <div class="container">
+    <div class="collection-toolbar">
+      <!-- Filter toggle (mobile) -->
+      {% if section.settings.show_filters %}
+        <button
+          class="filter-toggle-btn hide-desktop"
+          @click="filtersOpen = !filtersOpen"
+          :aria-expanded="filtersOpen"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+          Filters
+          {% if current_filters.size > 0 %}
+            {% assign active_filter_count = 0 %}
+            {% for filter in current_filters %}
+              {% if filter.active_values.size > 0 %}{% assign active_filter_count = active_filter_count | plus: filter.active_values.size %}{% endif %}
+            {% endfor %}
+            {% if active_filter_count > 0 %}
+              <span class="filter-count">{{ active_filter_count }}</span>
+            {% endif %}
+          {% endif %}
+        </button>
+      {% endif %}
+
+      <!-- Results count -->
+      <p class="collection-results-count">
+        {{ collection.products_count }} products
+        {% if current_filters.size > 0 %}
+          {% for filter in current_filters %}
+            {% for value in filter.active_values %}
+              <span class="active-filter-pill">
+                {{ value.label }}
+                <a href="{{ value.url_to_remove }}" aria-label="Remove {{ value.label }} filter">×</a>
+              </span>
+            {% endfor %}
+          {% endfor %}
+          <a href="{{ collection.url }}" class="clear-filters">Clear all</a>
+        {% endif %}
+      </p>
+
+      <!-- Sort -->
+      {% if section.settings.show_sort %}
+        <div class="sort-wrap">
+          <label for="sort-by-{{ section.id }}" class="sort-label">Sort:</label>
+          <select
+            id="sort-by-{{ section.id }}"
+            class="form-field sort-select"
+            @change="updateSort($event.target.value)"
+          >
+            {% for option in collection.sort_options %}
+              <option value="{{ option.value }}" {% if option.value == sort_by %}selected{% endif %}>
+                {{ option.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="collection-layout {% if section.settings.show_filters %}collection-layout--with-sidebar{% endif %}">
+
+      <!-- Filters Sidebar -->
+      {% if section.settings.show_filters %}
+        <aside
+          class="filter-sidebar hide-mobile"
+          id="filter-sidebar-{{ section.id }}"
+          aria-label="Product filters"
+        >
+          {% render 'collection-filters', collection: collection %}
+        </aside>
+
+        <!-- Mobile filter drawer -->
+        <div
+          class="filter-drawer"
+          x-show="filtersOpen"
+          x-transition:enter="transition ease-out duration-300"
+          x-transition:enter-start="-translate-x-full"
+          x-transition:enter-end="translate-x-0"
+          x-transition:leave="transition ease-in duration-200"
+          x-transition:leave-start="translate-x-0"
+          x-transition:leave-end="-translate-x-full"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Product filters"
+          style="display:none;"
+        >
+          <div class="filter-drawer-header">
+            <h2>Filters</h2>
+            <button @click="filtersOpen = false" aria-label="Close filters">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="filter-drawer-body">
+            {% render 'collection-filters', collection: collection %}
+          </div>
+          <div class="filter-drawer-footer">
+            <button class="btn btn-primary btn-full" @click="filtersOpen = false">Apply Filters</button>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Product Grid -->
+      <div class="collection-products-wrap">
+        {% paginate collection.products by section.settings.products_per_page %}
+          <div
+            class="collection-grid"
+            id="product-grid-{{ section.id }}"
+            style="--cols: {{ section.settings.columns_desktop }}; --cols-mobile: {{ section.settings.columns_mobile }};"
+          >
+            {% for product in collection.products %}
+              <div class="collection-product-item reveal" style="animation-delay:{{ forloop.index0 | times: 0.04 }}s">
+                {% render 'product-card', product: product, show_quick_add: section.settings.show_quick_add %}
+              </div>
+            {% else %}
+              <div class="collection-empty" style="grid-column:1/-1;">
+                <p>No products found in this collection.</p>
+                {% if current_filters.size > 0 %}
+                  <a href="{{ collection.url }}" class="btn btn-outline" style="margin-top:1rem;">Clear filters</a>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          {% if paginate.pages > 1 %}
+            <div class="collection-pagination">
+              {% if paginate.previous %}
+                <a href="{{ paginate.previous.url }}" class="btn btn-ghost">← Previous</a>
+              {% endif %}
+              <span class="pagination-info">Page {{ paginate.current_page }} of {{ paginate.pages }}</span>
+              {% if paginate.next %}
+                <a href="{{ paginate.next.url }}" class="btn btn-ghost">Next →</a>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endpaginate %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.collection-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+.filter-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  padding: 0.5rem 0.875rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--border-radius);
+  transition: all var(--transition-fast);
+}
+.filter-toggle-btn:hover { border-color: var(--color-primary); }
+.filter-count { background: var(--color-accent); color: white; width: 18px; height: 18px; border-radius: 50%; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.collection-results-count { flex: 1; font-size: var(--text-sm); color: var(--color-text-muted); display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.active-filter-pill { display: inline-flex; align-items: center; gap: 0.375rem; background: var(--color-primary-5); border: 1px solid var(--color-border); border-radius: var(--border-radius-full); padding: 2px 0.625rem; font-size: var(--text-xs); }
+.active-filter-pill a { color: var(--color-text-muted); font-size: 1rem; line-height: 1; }
+.active-filter-pill a:hover { color: #E63946; }
+.clear-filters { font-size: var(--text-xs); color: var(--color-accent); text-decoration: underline; text-underline-offset: 2px; }
+.sort-wrap { display: flex; align-items: center; gap: 0.5rem; }
+.sort-label { font-size: var(--text-sm); font-weight: 500; color: var(--color-text-muted); white-space: nowrap; }
+.sort-select { font-size: var(--text-sm); padding: 0.4rem 0.75rem; min-width: 180px; }
+
+/* Layout */
+.collection-layout { display: grid; grid-template-columns: 1fr; gap: 2.5rem; }
+@media (min-width: 1024px) {
+  .collection-layout--with-sidebar { grid-template-columns: 240px 1fr; }
+}
+
+/* Grid */
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols-mobile, 2), 1fr);
+  gap: 1.25rem;
+}
+@media (min-width: 1024px) {
+  .collection-grid { grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 1.75rem; }
+}
+
+/* Empty */
+.collection-empty { text-align: center; padding: 4rem 1rem; color: var(--color-text-muted); }
+
+/* Pagination */
+.collection-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 3.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-border);
+}
+.pagination-info { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+/* Filter Drawer */
+.filter-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(320px, 100vw);
+  background: var(--color-surface);
+  z-index: var(--z-drawer);
+  box-shadow: var(--shadow-xl);
+  display: flex;
+  flex-direction: column;
+}
+.filter-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+.filter-drawer-header h2 { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 400; }
+.filter-drawer-body { flex: 1; overflow-y: auto; padding: 1rem 1.5rem; }
+.filter-drawer-footer { padding: 1.25rem 1.5rem; border-top: 1px solid var(--color-border); flex-shrink: 0; }
+</style>
+
+<script>
+function collectionPage() {
+  return {
+    filtersOpen: false,
+    updateSort(val) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('sort_by', val);
+      window.location.href = url.toString();
+    }
+  };
+}
+</script>
+
+{% schema %}
+{
+  "name": "Collection Main",
+  "settings": [
+    { "type": "range", "id": "products_per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 24 },
+    { "type": "range", "id": "columns_desktop", "label": "Columns (desktop)", "min": 2, "max": 5, "step": 1, "default": 3 },
+    { "type": "range", "id": "columns_mobile", "label": "Columns (mobile)", "min": 1, "max": 3, "step": 1, "default": 2 },
+    { "type": "checkbox", "id": "show_filters", "label": "Show filters", "default": true },
+    { "type": "checkbox", "id": "show_sort", "label": "Show sort", "default": true },
+    { "type": "checkbox", "id": "show_quick_add", "label": "Show quick add", "default": true }
+  ],
+  "presets": [{ "name": "Collection Main" }]
+}
+{% endschema %}

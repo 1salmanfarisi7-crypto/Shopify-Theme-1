@@ -1,0 +1,151 @@
+{% comment %}
+  Snippet: collection-filters.liquid
+  Renders sidebar filters using Shopify storefront filtering
+{% endcomment %}
+
+<div class="collection-filters-list">
+  {% for filter in collection.filters %}
+    <div
+      class="filter-group"
+      x-data="{ open: true }"
+    >
+      <button
+        class="filter-title"
+        @click="open = !open"
+        :aria-expanded="open"
+      >
+        {{ filter.label }}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" :style="open ? 'transform:rotate(180deg)' : ''"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+
+      <div x-show="open" x-transition class="filter-options">
+        {% case filter.type %}
+          {% when 'list' %}
+            {% for value in filter.values %}
+              <label class="filter-option">
+                <a
+                  href="{{ value.url_to_add }}"
+                  class="filter-option-link {% if value.active %}is-active{% endif %} {% if value.count == 0 and value.active == false %}is-disabled{% endif %}"
+                  {% if value.count == 0 and value.active == false %}aria-disabled="true"{% endif %}
+                >
+                  <span class="filter-checkbox {% if value.active %}is-checked{% endif %}" aria-hidden="true">
+                    {% if value.active %}
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                    {% endif %}
+                  </span>
+                  <span class="filter-option-label">{{ value.label }}</span>
+                  <span class="filter-option-count">{{ value.count }}</span>
+                </a>
+              </label>
+            {% endfor %}
+
+          {% when 'price_range' %}
+            <div class="filter-price" x-data="priceFilter({{ filter.min_value.value | default: 0 }}, {{ filter.max_value.value | default: filter.range_max }}, {{ filter.range_max }})">
+              <div class="price-inputs">
+                <div class="price-input-group">
+                  <label class="price-input-label">Min</label>
+                  <div class="price-input-wrap">
+                    <span class="price-currency">{{ cart.currency.symbol }}</span>
+                    <input
+                      type="number"
+                      :value="minVal"
+                      @change="setMin($event.target.value)"
+                      min="0"
+                      :max="maxVal"
+                      class="price-input"
+                      placeholder="0"
+                    >
+                  </div>
+                </div>
+                <span class="price-sep">—</span>
+                <div class="price-input-group">
+                  <label class="price-input-label">Max</label>
+                  <div class="price-input-wrap">
+                    <span class="price-currency">{{ cart.currency.symbol }}</span>
+                    <input
+                      type="number"
+                      :value="maxVal"
+                      @change="setMax($event.target.value)"
+                      :min="minVal"
+                      max="{{ filter.range_max }}"
+                      class="price-input"
+                      :placeholder="{{ filter.range_max }}"
+                    >
+                  </div>
+                </div>
+              </div>
+              <a :href="buildPriceUrl()" class="btn btn-primary btn-sm" style="margin-top:1rem;width:100%;">Apply</a>
+            </div>
+        {% endcase %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<style>
+.filter-options { padding-bottom: 0.75rem; }
+.filter-option { display: block; }
+.filter-option-link {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding-block: 0.4rem;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  transition: color var(--transition-fast);
+  cursor: pointer;
+}
+.filter-option-link:hover { color: var(--color-accent); }
+.filter-option-link.is-active { color: var(--color-accent); }
+.filter-option-link.is-disabled { opacity: 0.35; cursor: not-allowed; }
+.filter-checkbox {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--color-border);
+  border-radius: 3px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+.filter-option-link:hover .filter-checkbox { border-color: var(--color-accent); }
+.filter-checkbox.is-checked { background: var(--color-accent); border-color: var(--color-accent); }
+.filter-option-label { flex: 1; }
+.filter-option-count { font-size: var(--text-xs); color: var(--color-text-muted); margin-left: auto; }
+
+/* Price filter */
+.price-inputs { display: flex; align-items: center; gap: 0.5rem; }
+.price-input-group { flex: 1; }
+.price-input-label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-muted); margin-bottom: 4px; }
+.price-input-wrap {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  padding: 0.375rem 0.5rem;
+}
+.price-currency { font-size: var(--text-xs); color: var(--color-text-muted); margin-right: 3px; }
+.price-input { border: none; outline: none; font-size: var(--text-sm); width: 100%; background: transparent; }
+.price-input::-webkit-inner-spin-button, .price-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+.price-sep { color: var(--color-text-muted); flex-shrink: 0; margin-top: 1.25rem; }
+</style>
+
+<script>
+function priceFilter(min, max, rangeMax) {
+  return {
+    minVal: min || 0,
+    maxVal: max || rangeMax,
+    rangeMax: rangeMax,
+    setMin(v) { this.minVal = Math.min(parseInt(v) || 0, this.maxVal); },
+    setMax(v) { this.maxVal = Math.max(parseInt(v) || this.rangeMax, this.minVal); },
+    buildPriceUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('filter.v.price.gte', this.minVal);
+      url.searchParams.set('filter.v.price.lte', this.maxVal);
+      return url.toString();
+    }
+  };
+}
+</script>

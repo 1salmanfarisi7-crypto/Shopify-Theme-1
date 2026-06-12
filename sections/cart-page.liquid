@@ -1,0 +1,312 @@
+{% comment %}
+  Section: Cart Page
+  Full cart page with line items, order summary, discount, notes
+{% endcomment %}
+
+<section class="cart-page-section section-padding" {{ section.shopify_attributes }}>
+  <div class="container">
+    <h1 class="cart-page-title">Your Cart
+      <span class="cart-page-count">({{ cart.item_count }} {% if cart.item_count == 1 %}item{% else %}items{% endif %})</span>
+    </h1>
+
+    {% if cart.item_count > 0 %}
+      {% form 'cart', cart, id: 'cart-page-form' %}
+        <div class="cart-page-layout">
+
+          <!-- Cart Items -->
+          <div class="cart-items-col">
+            <div class="cart-items">
+              {% for line_item in cart.items %}
+                <div class="cart-item" data-cart-item data-key="{{ line_item.key }}">
+                  <a href="{{ line_item.url }}" class="cart-item__image-link">
+                    {% if line_item.image %}
+                      <img
+                        src="{{ line_item.image | image_url: width: 200 }}"
+                        alt="{{ line_item.image.alt | default: line_item.title | escape }}"
+                        width="100"
+                        height="100"
+                        loading="lazy"
+                        class="cart-item__image"
+                      >
+                    {% endif %}
+                  </a>
+
+                  <div class="cart-item__details">
+                    <div class="cart-item__info">
+                      {% if line_item.product.vendor != blank %}
+                        <p class="cart-item__vendor">{{ line_item.product.vendor }}</p>
+                      {% endif %}
+                      <h3 class="cart-item__title">
+                        <a href="{{ line_item.url }}">{{ line_item.product.title }}</a>
+                      </h3>
+                      {% unless line_item.product.has_only_default_variant %}
+                        <p class="cart-item__variant">{{ line_item.variant.title }}</p>
+                      {% endunless %}
+                      {% if line_item.selling_plan_allocation %}
+                        <p class="cart-item__plan">{{ line_item.selling_plan_allocation.selling_plan.name }}</p>
+                      {% endif %}
+                      {% for property in line_item.properties %}
+                        {% unless property.last == blank or property.first contains '_' %}
+                          <p class="cart-item__property"><strong>{{ property.first }}:</strong> {{ property.last }}</p>
+                        {% endunless %}
+                      {% endfor %}
+                    </div>
+
+                    <div class="cart-item__actions">
+                      <div class="qty-selector qty-selector--sm">
+                        <button type="button" class="qty-btn" aria-label="Decrease" onclick="updateCartItem('{{ line_item.key }}', {{ line_item.quantity | minus: 1 }})">−</button>
+                        <input class="qty-input" type="number" value="{{ line_item.quantity }}" min="0" aria-label="Quantity" onchange="updateCartItem('{{ line_item.key }}', parseInt(this.value))">
+                        <button type="button" class="qty-btn" aria-label="Increase" onclick="updateCartItem('{{ line_item.key }}', {{ line_item.quantity | plus: 1 }})">+</button>
+                      </div>
+                      <button type="button" class="cart-item__remove" aria-label="Remove {{ line_item.title }}" onclick="updateCartItem('{{ line_item.key }}', 0)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="cart-item__price-col">
+                    {% if line_item.original_line_price != line_item.final_line_price %}
+                      <span class="price price-sale">{{ line_item.final_line_price | money }}</span>
+                      <span class="price-compare">{{ line_item.original_line_price | money }}</span>
+                    {% else %}
+                      <span class="price">{{ line_item.original_line_price | money }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+
+            <!-- Cart Note -->
+            {% if section.settings.show_note %}
+              <div class="cart-note" x-data="{ open: false }">
+                <button type="button" class="cart-note-toggle" @click="open = !open">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  Add order note
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" :style="open ? 'transform:rotate(180deg)' : ''"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div x-show="open" x-transition style="display:none;">
+                  <textarea name="note" class="form-field cart-note-input" placeholder="Special instructions, gift messages…" rows="3">{{ cart.note }}</textarea>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Order Summary -->
+          <div class="cart-summary-col">
+            <div class="cart-summary">
+              <h2 class="cart-summary-title">Order Summary</h2>
+
+              <!-- Discount Code -->
+              {% if section.settings.show_discount %}
+                <div class="cart-discount" x-data="{ code: '', applied: false, error: '' }">
+                  <div class="cart-discount-form">
+                    <input
+                      type="text"
+                      class="form-field"
+                      placeholder="Discount code"
+                      x-model="code"
+                      style="flex:1;"
+                    >
+                    <button
+                      type="button"
+                      class="btn btn-outline"
+                      @click="applyDiscount(code)"
+                    >Apply</button>
+                  </div>
+                  <p x-show="error" x-text="error" style="color:#EF4444;font-size:var(--text-xs);margin-top:0.375rem;" x-cloak></p>
+                </div>
+              {% endif %}
+
+              <!-- Shipping bar -->
+              {% if section.settings.show_shipping_bar %}
+                {% assign free_shipping_threshold = section.settings.free_shipping_threshold | times: 100 %}
+                {% assign remaining = free_shipping_threshold | minus: cart.total_price %}
+                <div class="cart-shipping-bar">
+                  {% if remaining > 0 %}
+                    <p class="cart-shipping-text">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                      Add <strong>{{ remaining | money }}</strong> more for free shipping
+                    </p>
+                    <div class="progress-bar">
+                      <div class="progress-bar-fill" style="width: {{ cart.total_price | times: 100 | divided_by: free_shipping_threshold }}%;"></div>
+                    </div>
+                  {% else %}
+                    <p class="cart-shipping-text cart-shipping-text--qualified">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                      You qualify for <strong>free shipping!</strong>
+                    </p>
+                  {% endif %}
+                </div>
+              {% endif %}
+
+              <!-- Totals -->
+              <div class="cart-totals">
+                <div class="cart-totals-row">
+                  <span>Subtotal</span>
+                  <span>{{ cart.total_price | money }}</span>
+                </div>
+                {% if cart.total_discount > 0 %}
+                  <div class="cart-totals-row cart-totals-row--discount">
+                    <span>Discounts</span>
+                    <span>−{{ cart.total_discount | money }}</span>
+                  </div>
+                {% endif %}
+                <div class="cart-totals-row cart-totals-row--shipping">
+                  <span>Shipping</span>
+                  <span>Calculated at checkout</span>
+                </div>
+                <div class="cart-totals-row cart-totals-row--total">
+                  <span>Total</span>
+                  <span>{{ cart.total_price | money }}</span>
+                </div>
+              </div>
+
+              <!-- Checkout -->
+              <button type="submit" name="checkout" class="btn btn-primary btn-lg btn-full cart-checkout-btn">
+                Checkout · {{ cart.total_price | money }}
+              </button>
+              <a href="/collections/all" class="btn btn-ghost btn-full" style="margin-top:0.75rem; text-align:center;">Continue Shopping</a>
+
+              <!-- Trust -->
+              <div class="cart-trust">
+                <div class="trust-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  <span>Secure checkout</span>
+                </div>
+                <div class="trust-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+                  <span>Free returns</span>
+                </div>
+              </div>
+
+              <!-- Payment icons -->
+              <div class="cart-payment-icons">
+                {% for type in shop.enabled_payment_types %}
+                  {{ type | payment_type_svg_tag: class: 'payment-icon' }}
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+        </div>
+      {% endform %}
+
+    {% else %}
+      <!-- Empty cart -->
+      <div class="cart-empty">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" style="color:var(--color-text-muted);margin-bottom:1.5rem;"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <h2 class="cart-empty-title">Your cart is empty</h2>
+        <p class="cart-empty-text">Looks like you haven't added anything yet.</p>
+        <a href="/collections/all" class="btn btn-primary btn-lg" style="margin-top:2rem;">Start Shopping</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+.cart-page-title {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  margin-bottom: 2.5rem;
+}
+.cart-page-count { font-size: var(--text-xl); color: var(--color-text-muted); font-weight: 300; margin-left: 0.5rem; }
+.cart-page-layout { display: grid; grid-template-columns: 1fr; gap: 2.5rem; }
+@media (min-width: 1024px) { .cart-page-layout { grid-template-columns: 1fr 380px; gap: 4rem; } }
+
+/* Items */
+.cart-items { border-top: 1px solid var(--color-border); }
+.cart-item {
+  display: grid;
+  grid-template-columns: 100px 1fr auto;
+  gap: 1.25rem;
+  padding-block: 1.75rem;
+  border-bottom: 1px solid var(--color-border);
+  align-items: start;
+}
+@media (max-width: 480px) { .cart-item { grid-template-columns: 80px 1fr; } }
+.cart-item__image { width: 100px; height: 110px; object-fit: cover; border-radius: var(--border-radius); background: var(--color-primary-5); display: block; }
+@media (max-width: 480px) { .cart-item__image { width: 80px; height: 90px; } }
+.cart-item__details { display: flex; flex-direction: column; justify-content: space-between; min-height: 110px; }
+.cart-item__vendor { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-muted); }
+.cart-item__title a { font-size: var(--text-base); font-weight: 500; color: var(--color-text); }
+.cart-item__title a:hover { color: var(--color-accent); }
+.cart-item__variant, .cart-item__plan, .cart-item__property { font-size: var(--text-sm); color: var(--color-text-muted); }
+.cart-item__actions { display: flex; align-items: center; gap: 1.25rem; margin-top: 0.875rem; }
+.cart-item__remove { display: flex; align-items: center; gap: 0.375rem; font-size: var(--text-xs); color: var(--color-text-muted); transition: color var(--transition-fast); }
+.cart-item__remove:hover { color: #EF4444; }
+.cart-item__price-col { text-align: right; padding-top: 0.25rem; }
+@media (max-width: 480px) { .cart-item__price-col { display: none; } }
+
+/* Note */
+.cart-note { margin-top: 1.5rem; }
+.cart-note-toggle { display: flex; align-items: center; gap: 0.5rem; font-size: var(--text-sm); color: var(--color-text-muted); padding-block: 0.5rem; transition: color var(--transition-fast); }
+.cart-note-toggle:hover { color: var(--color-accent); }
+.cart-note-input { width: 100%; margin-top: 0.75rem; resize: vertical; }
+
+/* Summary */
+.cart-summary {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-xl);
+  padding: 2rem;
+  position: sticky;
+  top: calc(var(--header-height, 72px) + 1.5rem);
+}
+.cart-summary-title { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 400; margin-bottom: 1.5rem; }
+.cart-discount { margin-bottom: 1.25rem; }
+.cart-discount-form { display: flex; gap: 0.5rem; }
+
+/* Shipping bar */
+.cart-shipping-bar { padding: 0.875rem; background: var(--color-primary-5); border-radius: var(--border-radius); margin-bottom: 1.25rem; }
+.cart-shipping-text { font-size: var(--text-sm); display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.625rem; }
+.cart-shipping-text--qualified { color: #16A34A; margin-bottom: 0; }
+.progress-bar { height: 4px; background: var(--color-border); border-radius: 2px; overflow: hidden; }
+.progress-bar-fill { height: 100%; background: var(--color-accent); border-radius: 2px; transition: width 0.4s ease; max-width: 100%; }
+
+/* Totals */
+.cart-totals { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+.cart-totals-row { display: flex; justify-content: space-between; font-size: var(--text-sm); }
+.cart-totals-row--discount { color: #16A34A; }
+.cart-totals-row--shipping { color: var(--color-text-muted); }
+.cart-totals-row--total { font-size: var(--text-base); font-weight: 600; padding-top: 0.75rem; border-top: 1px solid var(--color-border); }
+
+.cart-checkout-btn { margin-bottom: 0; }
+.cart-trust { display: flex; gap: 1.25rem; justify-content: center; margin-top: 1.25rem; }
+.cart-trust .trust-item { font-size: var(--text-xs); color: var(--color-text-muted); }
+.cart-payment-icons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.375rem; margin-top: 1rem; }
+.cart-payment-icons .payment-icon { height: 20px; opacity: 0.45; }
+
+/* Empty */
+.cart-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6rem 1rem; }
+.cart-empty-title { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 300; }
+.cart-empty-text { color: var(--color-text-muted); margin-top: 0.5rem; }
+</style>
+
+<script>
+async function updateCartItem(key, qty) {
+  try {
+    await fetch('/cart/change.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: key, quantity: qty })
+    });
+    window.location.reload();
+  } catch (e) { console.error(e); }
+}
+</script>
+
+{% schema %}
+{
+  "name": "Cart Page",
+  "settings": [
+    { "type": "checkbox", "id": "show_note", "label": "Show order note", "default": true },
+    { "type": "checkbox", "id": "show_discount", "label": "Show discount field", "default": true },
+    { "type": "checkbox", "id": "show_shipping_bar", "label": "Show free shipping bar", "default": true },
+    { "type": "number", "id": "free_shipping_threshold", "label": "Free shipping threshold ($)", "default": 100 }
+  ],
+  "presets": [{ "name": "Cart Page" }]
+}
+{% endschema %}

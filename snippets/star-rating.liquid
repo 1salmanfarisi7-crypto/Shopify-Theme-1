@@ -1,0 +1,43 @@
+{% comment %}
+  Snippet: star-rating.liquid
+  Renders star rating with optional count
+  Accepts:
+  - rating: {Number} 0–5
+  - count: {Number} review count
+  - size: {Number} star size in px
+{% endcomment %}
+
+{% assign star_size = size | default: 14 %}
+{% assign star_rating = rating | default: 0 | times: 1 %}
+{% assign full_stars = star_rating | floor %}
+{% assign has_half = false %}
+{% assign decimal = star_rating | minus: full_stars %}
+{% if decimal >= 0.25 and decimal < 0.75 %}{% assign has_half = true %}{% endif %}
+{% if decimal >= 0.75 %}{% assign full_stars = full_stars | plus: 1 %}{% endif %}
+{% assign empty_stars = 5 | minus: full_stars %}
+{% if has_half %}{% assign empty_stars = empty_stars | minus: 1 %}{% endif %}
+
+{% if star_rating > 0 %}
+  <div class="star-rating" aria-label="Rating: {{ star_rating }} out of 5{% if count %} ({{ count }} reviews){% endif %}">
+    {% for i in (1..full_stars) %}
+      <svg width="{{ star_size }}" height="{{ star_size }}" viewBox="0 0 24 24" fill="currentColor" style="color:var(--color-accent)"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    {% endfor %}
+    {% if has_half %}
+      <svg width="{{ star_size }}" height="{{ star_size }}" viewBox="0 0 24 24" style="color:var(--color-accent)">
+        <defs><linearGradient id="half"><stop offset="50%" stop-color="currentColor"/><stop offset="50%" stop-color="transparent"/></linearGradient></defs>
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="url(#half)" stroke="currentColor" stroke-width="1"/>
+      </svg>
+    {% endif %}
+    {% for i in (1..empty_stars) %}
+      <svg width="{{ star_size }}" height="{{ star_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--color-border)"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    {% endfor %}
+    {% if count %}
+      <span class="star-count">({{ count }})</span>
+    {% endif %}
+  </div>
+{% endif %}
+
+<style>
+.star-rating { display: flex; align-items: center; gap: 2px; margin-bottom: 0.375rem; }
+.star-count { font-size: var(--text-xs); color: var(--color-text-muted); margin-left: 4px; }
+</style>

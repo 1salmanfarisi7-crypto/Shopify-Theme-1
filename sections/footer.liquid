@@ -1,0 +1,337 @@
+{% comment %}
+  Section: Footer
+  Multi-column footer with newsletter, social icons, payment icons
+{% endcomment %}
+
+<footer class="site-footer" {{ section.shopify_attributes }}>
+
+  <!-- Main Footer -->
+  <div class="footer-main">
+    <div class="container">
+      <div class="footer-grid">
+
+        <!-- Brand Column -->
+        <div class="footer-brand">
+          {% if section.settings.logo %}
+            <img
+              src="{{ section.settings.logo | image_url: width: 160 }}"
+              alt="{{ shop.name }}"
+              width="{{ section.settings.logo_width | default: 120 }}"
+              loading="lazy"
+              class="footer-logo"
+            >
+          {% else %}
+            <p class="footer-logo-text">{{ shop.name }}</p>
+          {% endif %}
+
+          {% if section.settings.tagline != blank %}
+            <p class="footer-tagline">{{ section.settings.tagline }}</p>
+          {% endif %}
+
+          {% render 'social-icons' %}
+
+          {% if section.settings.show_newsletter %}
+            <div class="footer-newsletter">
+              <p class="footer-newsletter-label">{{ section.settings.newsletter_heading | default: 'Stay in the loop' }}</p>
+              {% form 'customer', id: 'footer-newsletter' %}
+                {% if form.posted_successfully? %}
+                  <p class="footer-newsletter-success">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    You're subscribed — thank you!
+                  </p>
+                {% else %}
+                  <div class="footer-newsletter-form">
+                    <input type="hidden" name="contact[tags]" value="newsletter">
+                    <input
+                      type="email"
+                      name="contact[email]"
+                      placeholder="{{ section.settings.newsletter_placeholder | default: 'Your email address' }}"
+                      class="form-field"
+                      required
+                      autocomplete="email"
+                    >
+                    <button type="submit" class="btn btn-primary">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </button>
+                  </div>
+                {% endif %}
+              {% endform %}
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Link Columns -->
+        {% for block in section.blocks %}
+          {% if block.type == 'link_column' %}
+            <div class="footer-col" {{ block.shopify_attributes }}>
+              {% if block.settings.heading != blank %}
+                <h3 class="footer-col-heading">{{ block.settings.heading }}</h3>
+              {% endif %}
+              {% assign menu = linklists[block.settings.menu] %}
+              {% if menu %}
+                <ul class="footer-col-links" role="list">
+                  {% for link in menu.links %}
+                    <li>
+                      <a href="{{ link.url }}" class="footer-col-link {% if link.active %}is-active{% endif %}">
+                        {{ link.title }}
+                      </a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Bottom -->
+  <div class="footer-bottom">
+    <div class="container">
+      <div class="footer-bottom-inner">
+        <p class="footer-copyright">
+          &copy; {{ 'now' | date: '%Y' }} {{ shop.name }}{% if section.settings.copyright_text != blank %} — {{ section.settings.copyright_text }}{% endif %}
+        </p>
+
+        {% if section.settings.show_payment_icons %}
+          <div class="footer-payments" aria-label="Payment methods accepted">
+            {% for type in shop.enabled_payment_types %}
+              {{ type | payment_type_svg_tag: class: 'payment-icon' }}
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="footer-legal">
+          {% if section.settings.privacy_policy_link != blank %}
+            <a href="{{ section.settings.privacy_policy_link }}">Privacy Policy</a>
+          {% elsif shop.privacy_policy.url %}
+            <a href="{{ shop.privacy_policy.url }}">Privacy Policy</a>
+          {% endif %}
+          {% if section.settings.terms_link != blank %}
+            <a href="{{ section.settings.terms_link }}">Terms of Service</a>
+          {% elsif shop.terms_of_service.url %}
+            <a href="{{ shop.terms_of_service.url }}">Terms of Service</a>
+          {% endif %}
+          {% if section.settings.refund_link != blank %}
+            <a href="{{ section.settings.refund_link }}">Refund Policy</a>
+          {% elsif shop.refund_policy.url %}
+            <a href="{{ shop.refund_policy.url }}">Refund Policy</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+.site-footer {
+  background: {{ section.settings.bg_color | default: '#0A0A0A' }};
+  color: {{ section.settings.text_color | default: '#FFFFFF' }};
+  margin-top: auto;
+}
+.footer-main { padding: 5rem 0 3.5rem; }
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+}
+@media (min-width: 640px) {
+  .footer-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .footer-grid { grid-template-columns: 2fr repeat({{ section.blocks | where: 'type', 'link_column' | size | at_least: 1 }}, 1fr); gap: 4rem; }
+}
+
+/* Brand */
+.footer-logo-text { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 400; letter-spacing: -0.02em; }
+.footer-tagline { font-size: var(--text-sm); opacity: 0.6; margin-block: 1.25rem; max-width: 280px; line-height: 1.65; }
+.footer-brand .social-icons { margin-bottom: 2rem; }
+.footer-brand .social-icon {
+  border-color: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.5);
+}
+.footer-brand .social-icon:hover { color: white; border-color: var(--color-accent); background: var(--color-accent-light); }
+
+/* Newsletter */
+.footer-newsletter-label { font-size: var(--text-sm); font-weight: 500; margin-bottom: 0.75rem; opacity: 0.8; }
+.footer-newsletter-form { display: flex; gap: 0.5rem; }
+.footer-newsletter-form .form-field {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.15);
+  color: white;
+  font-size: var(--text-sm);
+}
+.footer-newsletter-form .form-field::placeholder { color: rgba(255,255,255,0.35); }
+.footer-newsletter-form .form-field:focus { border-color: var(--color-accent); background: rgba(255,255,255,0.1); }
+.footer-newsletter-form .btn { flex-shrink: 0; padding: 0.625rem 0.875rem; }
+.footer-newsletter-success {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+  color: var(--color-accent);
+  padding: 0.625rem 0;
+}
+
+/* Link Columns */
+.footer-col-heading {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.5;
+  margin-bottom: 1.25rem;
+}
+.footer-col-links { display: flex; flex-direction: column; gap: 0.625rem; }
+.footer-col-link {
+  font-size: var(--text-sm);
+  opacity: 0.7;
+  transition: opacity var(--transition-fast);
+  line-height: 1.5;
+}
+.footer-col-link:hover, .footer-col-link.is-active { opacity: 1; color: var(--color-accent); }
+
+/* Bottom */
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding: 1.5rem 0;
+}
+.footer-bottom-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.footer-copyright { font-size: var(--text-xs); opacity: 0.45; }
+.footer-payments { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.payment-icon { height: 22px; width: auto; opacity: 0.5; filter: brightness(0) invert(1); }
+.footer-legal { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+.footer-legal a { font-size: var(--text-xs); opacity: 0.45; transition: opacity var(--transition-fast); }
+.footer-legal a:hover { opacity: 0.8; }
+</style>
+
+{% schema %}
+{
+  "name": "Footer",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo width (px)",
+      "min": 60,
+      "max": 220,
+      "step": 10,
+      "default": 120
+    },
+    {
+      "type": "textarea",
+      "id": "tagline",
+      "label": "Brand tagline",
+      "default": "Crafted with intention. Designed for life."
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#0A0A0A"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Newsletter"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "Show newsletter signup",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "Newsletter heading",
+      "default": "Stay in the loop"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_placeholder",
+      "label": "Input placeholder",
+      "default": "Your email address"
+    },
+    {
+      "type": "header",
+      "content": "Bottom bar"
+    },
+    {
+      "type": "text",
+      "id": "copyright_text",
+      "label": "Copyright text",
+      "default": "All rights reserved."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "Show payment icons",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "privacy_policy_link",
+      "label": "Privacy policy link"
+    },
+    {
+      "type": "url",
+      "id": "terms_link",
+      "label": "Terms of service link"
+    },
+    {
+      "type": "url",
+      "id": "refund_link",
+      "label": "Refund policy link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "link_column",
+      "name": "Link column",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Column heading",
+          "default": "Quick Links"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Navigation menu"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer",
+      "blocks": [
+        { "type": "link_column", "settings": { "heading": "Shop" } },
+        { "type": "link_column", "settings": { "heading": "Company" } },
+        { "type": "link_column", "settings": { "heading": "Support" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

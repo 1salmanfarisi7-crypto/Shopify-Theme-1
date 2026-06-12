@@ -1,0 +1,151 @@
+{
+  "general": {
+    "locale_code": "en",
+    "search": {
+      "placeholder": "Search products, collections…",
+      "no_results": "No results found for \"{{ terms }}\"",
+      "results_count": "{{ count }} results for \"{{ terms }}\""
+    },
+    "accessibility": {
+      "skip_to_content": "Skip to content",
+      "close": "Close",
+      "open_menu": "Open navigation menu",
+      "close_menu": "Close navigation menu",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "pagination": {
+      "previous": "← Previous",
+      "next": "Next →"
+    }
+  },
+  "header": {
+    "cart": "Cart",
+    "search": "Search",
+    "account": "Account"
+  },
+  "cart": {
+    "title": "Your Cart",
+    "empty": "Your cart is empty",
+    "empty_cta": "Start Shopping",
+    "item_count": {
+      "one": "{{ count }} item",
+      "other": "{{ count }} items"
+    },
+    "subtotal": "Subtotal",
+    "checkout": "Checkout",
+    "view_cart": "View Cart",
+    "add_to_cart": "Add to Cart",
+    "sold_out": "Sold Out",
+    "remove": "Remove",
+    "note": "Add order note",
+    "discount_code": "Discount code",
+    "apply": "Apply",
+    "shipping_threshold": {
+      "add": "Add {{ amount }} more for free shipping",
+      "qualified": "You qualify for free shipping!"
+    }
+  },
+  "product": {
+    "add_to_cart": "Add to Cart",
+    "sold_out": "Sold Out",
+    "unavailable": "Unavailable",
+    "sale": "Sale",
+    "new": "New",
+    "bestseller": "Bestseller",
+    "quantity": "Quantity",
+    "total": "Total",
+    "vendor": "By {{ vendor }}",
+    "low_stock": "Only {{ count }} left in stock",
+    "in_stock": "In stock",
+    "out_of_stock": "Out of stock",
+    "quick_add": "Quick Add",
+    "choose_options": "Choose Options"
+  },
+  "collections": {
+    "title": "Collections",
+    "filters": "Filters",
+    "sort_by": "Sort by",
+    "sort_options": {
+      "manual": "Featured",
+      "best-selling": "Best Selling",
+      "title-ascending": "A–Z",
+      "title-descending": "Z–A",
+      "price-ascending": "Price: Low to High",
+      "price-descending": "Price: High to Low",
+      "created-ascending": "Oldest",
+      "created-descending": "Newest"
+    },
+    "product_count": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} products"
+    },
+    "clear_all": "Clear all",
+    "apply_filters": "Apply Filters"
+  },
+  "customer": {
+    "login": {
+      "title": "Sign In",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign In",
+      "forgot_password": "Forgot password?",
+      "no_account": "Don't have an account?",
+      "create_account": "Create one"
+    },
+    "register": {
+      "title": "Create Account",
+      "first_name": "First Name",
+      "last_name": "Last Name",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Create Account",
+      "have_account": "Already have an account?",
+      "sign_in": "Sign in"
+    },
+    "account": {
+      "title": "My Account",
+      "orders": "Orders",
+      "addresses": "Addresses",
+      "sign_out": "Sign Out",
+      "no_orders": "No orders yet"
+    },
+    "recover_password": {
+      "title": "Reset Password",
+      "description": "Enter your email and we'll send you a link to reset your password.",
+      "email": "Email",
+      "submit": "Send Reset Link",
+      "back": "← Back to Sign In",
+      "success": "Password reset email sent. Check your inbox."
+    }
+  },
+  "blog": {
+    "all_tags": "All",
+    "comments": {
+      "title": "Comments",
+      "no_comments": "No comments yet",
+      "leave_comment": "Leave a Comment",
+      "author": "Name",
+      "email": "Email",
+      "message": "Comment",
+      "submit": "Post Comment"
+    }
+  },
+  "newsletter": {
+    "label": "Subscribe to our newsletter",
+    "success": "You're subscribed — welcome to the family!",
+    "error": "Please enter a valid email address."
+  },
+  "social": {
+    "share": "Share",
+    "share_on_facebook": "Share on Facebook",
+    "share_on_twitter": "Share on Twitter",
+    "copy_link": "Copy Link",
+    "link_copied": "Copied!"
+  },
+  "404": {
+    "title": "Page Not Found",
+    "subheading": "The page you're looking for has moved or doesn't exist.",
+    "back_home": "Back to Home"
+  }
+}

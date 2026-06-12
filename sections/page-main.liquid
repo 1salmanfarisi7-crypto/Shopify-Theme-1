@@ -1,0 +1,84 @@
+{% comment %}
+  Section: Page Main
+  Generic page content renderer with optional hero
+{% endcomment %}
+
+<section class="page-main-section" {{ section.shopify_attributes }}>
+  {% if section.settings.show_hero %}
+    <div class="page-hero" style="{% if section.settings.hero_image %}background-image:url('{{ section.settings.hero_image | image_url: width: 1600 }}');{% else %}background:{{ section.settings.hero_bg | default: 'var(--color-primary)' }};{% endif %}">
+      {% if section.settings.hero_image %}<div class="page-hero-overlay"></div>{% endif %}
+      <div class="container page-hero-content">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <ol role="list">
+            <li><a href="/">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li><span aria-current="page">{{ page.title }}</span></li>
+          </ol>
+        </nav>
+        <h1 class="page-hero-title" style="color:{% if section.settings.hero_image %}white{% else %}{{ section.settings.hero_text_color | default: 'white' }}{% endif %};">{{ page.title }}</h1>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="container">
+    <div class="page-content-wrap">
+      {% unless section.settings.show_hero %}
+        <h1 class="page-content-title">{{ page.title }}</h1>
+      {% endunless %}
+      <div class="page-content rte">
+        {{ page.content }}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.page-hero {
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  padding-block: 4rem 3rem;
+  margin-bottom: 0;
+}
+.page-hero-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.45); }
+.page-hero-content { position: relative; z-index: 1; }
+.page-hero-content .breadcrumbs ol { display: flex; gap: 0.5rem; list-style: none; margin-bottom: 1rem; }
+.page-hero-content .breadcrumbs a, .page-hero-content .breadcrumbs span { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.6); }
+.page-hero-content .breadcrumbs a:hover { color: white; }
+.page-hero-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 300; letter-spacing: -0.02em; }
+
+.page-content-wrap { max-width: 780px; padding-block: 4rem; }
+.page-content-title { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 300; letter-spacing: -0.02em; margin-bottom: 2.5rem; }
+
+.page-content { font-size: var(--text-base); color: var(--color-text-muted); line-height: 1.8; }
+.page-content h1, .page-content h2, .page-content h3, .page-content h4, .page-content h5 { font-family: var(--font-display); color: var(--color-text); font-weight: 400; margin-top: 2rem; margin-bottom: 0.875rem; letter-spacing: -0.01em; }
+.page-content h1 { font-size: var(--text-3xl); }
+.page-content h2 { font-size: var(--text-2xl); }
+.page-content h3 { font-size: var(--text-xl); }
+.page-content p + p { margin-top: 1em; }
+.page-content ul, .page-content ol { padding-left: 1.5rem; margin-block: 1em; }
+.page-content ul { list-style: disc; }
+.page-content ol { list-style: decimal; }
+.page-content li { margin-bottom: 0.5em; }
+.page-content a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+.page-content img { max-width: 100%; height: auto; border-radius: var(--border-radius); margin-block: 1.5rem; }
+.page-content blockquote { border-left: 3px solid var(--color-accent); padding-left: 1.5rem; margin-block: 1.5rem; font-family: var(--font-display); font-size: var(--text-xl); font-style: italic; color: var(--color-text); }
+.page-content table { width: 100%; border-collapse: collapse; margin-block: 1.5em; }
+.page-content th, .page-content td { padding: 0.75rem 1rem; border: 1px solid var(--color-border); text-align: left; }
+.page-content th { background: var(--color-primary-5); font-weight: 600; font-size: var(--text-sm); }
+.page-content strong, .page-content b { font-weight: 600; color: var(--color-text); }
+.page-content hr { border: none; border-top: 1px solid var(--color-border); margin-block: 2rem; }
+</style>
+
+{% schema %}
+{
+  "name": "Page Content",
+  "settings": [
+    { "type": "checkbox", "id": "show_hero", "label": "Show hero banner", "default": true },
+    { "type": "image_picker", "id": "hero_image", "label": "Hero image" },
+    { "type": "color", "id": "hero_bg", "label": "Hero background color", "default": "#0A0A0A" },
+    { "type": "color", "id": "hero_text_color", "label": "Hero text color", "default": "#FFFFFF" }
+  ],
+  "presets": [{ "name": "Page Content" }]
+}
+{% endschema %}

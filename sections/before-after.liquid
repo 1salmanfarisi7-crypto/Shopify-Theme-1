@@ -1,0 +1,254 @@
+{% comment %}
+  Section: Before / After Slider
+  Drag-to-reveal comparison slider
+{% endcomment %}
+
+<section
+  class="before-after-section section-padding"
+  style="background: {{ section.settings.bg_color | default: 'var(--color-background)' }};"
+  {{ section.shopify_attributes }}
+>
+  <div class="container">
+    {% if section.settings.heading != blank %}
+      <div class="section-header reveal" style="text-align:center; margin-bottom:3rem;">
+        {% if section.settings.eyebrow != blank %}
+          <p class="section-eyebrow justify-center">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2 class="text-display-sm">{{ section.settings.heading }}</h2>
+        {% if section.settings.subheading != blank %}
+          <p style="color:var(--color-text-muted);font-size:var(--text-lg);margin-top:0.875rem;max-width:480px;margin-inline:auto;">{{ section.settings.subheading }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div
+      class="ba-slider reveal"
+      id="ba-{{ section.id }}"
+      style="max-width: {{ section.settings.max_width | default: '800px' }}; margin-inline: auto; border-radius: var(--border-radius-xl); aspect-ratio: {{ section.settings.aspect_ratio | default: '4/3' }};"
+      aria-label="Before and after comparison slider"
+    >
+      <!-- After image (base layer, full width) -->
+      <div class="ba-after">
+        {% if section.settings.after_image %}
+          <img
+            src="{{ section.settings.after_image | image_url: width: 1200 }}"
+            alt="{{ section.settings.after_label | default: 'After' }}"
+            loading="lazy"
+          >
+        {% endif %}
+        <span class="ba-label ba-label--right">{{ section.settings.after_label | default: 'After' }}</span>
+      </div>
+
+      <!-- Before image (clipped) -->
+      <div class="ba-before" id="ba-before-{{ section.id }}">
+        {% if section.settings.before_image %}
+          <img
+            src="{{ section.settings.before_image | image_url: width: 1200 }}"
+            alt="{{ section.settings.before_label | default: 'Before' }}"
+            loading="lazy"
+          >
+        {% endif %}
+        <span class="ba-label ba-label--left">{{ section.settings.before_label | default: 'Before' }}</span>
+      </div>
+
+      <!-- Handle -->
+      <div class="ba-handle" id="ba-handle-{{ section.id }}" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="Comparison slider">
+        <div class="ba-handle-line"></div>
+        <div class="ba-handle-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ba-slider { position: relative; overflow: hidden; cursor: ew-resize; user-select: none; touch-action: pan-y; }
+.ba-after, .ba-before { position: absolute; inset: 0; }
+.ba-after img, .ba-before img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.ba-before { clip-path: inset(0 50% 0 0); transition: clip-path 0s; }
+.ba-label {
+  position: absolute;
+  bottom: 1.25rem;
+  padding: 0.375rem 0.875rem;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(8px);
+  border-radius: var(--border-radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+.ba-label--left { left: 1.25rem; }
+.ba-label--right { right: 1.25rem; }
+
+.ba-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.ba-handle-line { position: absolute; inset: 0; background: white; box-shadow: 0 0 8px rgba(0,0,0,0.3); }
+.ba-handle-btn {
+  position: relative;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+  flex-shrink: 0;
+}
+.ba-handle-btn svg { color: var(--color-primary); }
+</style>
+
+<script>
+(function () {
+  function initBA() {
+    const slider = document.getElementById('ba-{{ section.id }}');
+    if (!slider) return;
+    const before = document.getElementById('ba-before-{{ section.id }}');
+    const handle = document.getElementById('ba-handle-{{ section.id }}');
+    let active = false;
+    let pct = 50;
+
+    function update(x) {
+      const rect = slider.getBoundingClientRect();
+      pct = Math.min(100, Math.max(0, ((x - rect.left) / rect.width) * 100));
+      before.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      handle.style.left = pct + '%';
+      handle.setAttribute('aria-valuenow', Math.round(pct));
+    }
+
+    slider.addEventListener('mousedown', (e) => { active = true; update(e.clientX); e.preventDefault(); });
+    window.addEventListener('mousemove', (e) => { if (active) update(e.clientX); });
+    window.addEventListener('mouseup', () => active = false);
+    slider.addEventListener('touchstart', (e) => { active = true; update(e.touches[0].clientX); }, { passive: true });
+    window.addEventListener('touchmove', (e) => { if (active) update(e.touches[0].clientX); }, { passive: true });
+    window.addEventListener('touchend', () => active = false);
+
+    handle.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') update(slider.getBoundingClientRect().left + (pct - 5) / 100 * slider.offsetWidth);
+      if (e.key === 'ArrowRight') update(slider.getBoundingClientRect().left + (pct + 5) / 100 * slider.offsetWidth);
+    });
+  }
+
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initBA); }
+  else { initBA(); }
+  document.addEventListener('shopify:section:load', (e) => { if (e.target.id === 'shopify-section-{{ section.id }}') initBA(); });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Before / After",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "image_picker",
+      "id": "before_image",
+      "label": "Before image"
+    },
+    {
+      "type": "image_picker",
+      "id": "after_image",
+      "label": "After image"
+    },
+    {
+      "type": "text",
+      "id": "before_label",
+      "label": "Before label",
+      "default": "Before"
+    },
+    {
+      "type": "text",
+      "id": "after_label",
+      "label": "After label",
+      "default": "After"
+    },
+    {
+      "type": "select",
+      "id": "aspect_ratio",
+      "label": "Aspect ratio",
+      "options": [
+        {
+          "value": "16/9",
+          "label": "16:9"
+        },
+        {
+          "value": "4/3",
+          "label": "4:3"
+        },
+        {
+          "value": "1/1",
+          "label": "Square"
+        }
+      ],
+      "default": "4/3"
+    },
+    {
+      "type": "select",
+      "id": "max_width",
+      "label": "Max width",
+      "options": [
+        {
+          "value": "600px",
+          "label": "Small"
+        },
+        {
+          "value": "800px",
+          "label": "Medium"
+        },
+        {
+          "value": "1000px",
+          "label": "Large"
+        },
+        {
+          "value": "100%",
+          "label": "Full"
+        }
+      ],
+      "default": "800px"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "default": "#FFFFFF"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Before / After Slider"
+    }
+  ]
+}
+{% endschema %}

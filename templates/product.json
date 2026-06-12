@@ -1,0 +1,43 @@
+{
+  "sections": {
+    "product-main": {
+      "type": "product-main",
+      "settings": {}
+    },
+    "product-tabs": {
+      "type": "product-tabs",
+      "blocks": {
+        "tab-description": {
+          "type": "tab",
+          "settings": {
+            "title": "Description",
+            "content_source": "description"
+          }
+        },
+        "tab-shipping": {
+          "type": "tab",
+          "settings": {
+            "title": "Shipping & Returns",
+            "content": "<p><strong>Free standard shipping</strong> on orders over $100. Express options available at checkout.</p><p>Returns accepted within 30 days. Items must be in original condition.</p>"
+          }
+        },
+        "tab-care": {
+          "type": "tab",
+          "settings": {
+            "title": "Care Instructions",
+            "content": "<p>Please refer to the care label on your item for specific instructions.</p>"
+          }
+        }
+      },
+      "block_order": ["tab-description", "tab-shipping", "tab-care"]
+    },
+    "related-products": {
+      "type": "related-products",
+      "settings": {
+        "heading": "You May Also Like",
+        "products_to_show": 6
+      }
+    }
+  },
+  "order": ["product-main", "product-tabs", "related-products"]
+}

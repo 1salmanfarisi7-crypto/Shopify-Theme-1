@@ -1,0 +1,103 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-banner",
+      "blocks": {
+        "slide-1": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Welcome",
+            "heading": "Crafted for\nthe Modern Era",
+            "subheading": "Discover our curated selection of premium pieces designed to stand the test of time.",
+            "btn_label": "Shop Collection",
+            "btn_link": "/collections/all",
+            "content_align": "left",
+            "bg_color": "#1A1A1A"
+          }
+        }
+      },
+      "block_order": ["slide-1"],
+      "settings": {
+        "height": "90vh",
+        "overlay_opacity": 35,
+        "autoplay": false,
+        "loop": false,
+        "show_arrows": false,
+        "show_pagination": false,
+        "show_scroll_indicator": true
+      }
+    },
+    "multi-column": {
+      "type": "multi-column",
+      "blocks": {
+        "col-1": {
+          "type": "column",
+          "settings": {
+            "svg_icon": "shipping",
+            "heading": "Free Shipping",
+            "text": "<p>Complimentary shipping on orders over $100.</p>"
+          }
+        },
+        "col-2": {
+          "type": "column",
+          "settings": {
+            "svg_icon": "lock",
+            "heading": "Secure Checkout",
+            "text": "<p>Your payment info is always protected.</p>"
+          }
+        },
+        "col-3": {
+          "type": "column",
+          "settings": {
+            "svg_icon": "heart",
+            "heading": "Easy Returns",
+            "text": "<p>30-day hassle-free return policy.</p>"
+          }
+        }
+      },
+      "block_order": ["col-1", "col-2", "col-3"],
+      "settings": {
+        "columns": "3",
+        "content_align": "center"
+      }
+    },
+    "rich-text": {
+      "type": "rich-text",
+      "settings": {
+        "eyebrow": "Our Story",
+        "heading": "Designed for the Discerning",
+        "text": "<p>We believe that great design speaks for itself. Every product in our collection is carefully curated to bring timeless elegance into everyday life.</p>",
+        "btn_label": "Shop Now",
+        "btn_link": "/collections/all",
+        "btn_style": "btn-primary",
+        "text_align": "center",
+        "content_width": "720px"
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "blocks": {
+        "perk-1": {
+          "type": "perk",
+          "settings": { "icon": "✨", "text": "Exclusive offers" }
+        },
+        "perk-2": {
+          "type": "perk",
+          "settings": { "icon": "🚚", "text": "Free shipping news" }
+        },
+        "perk-3": {
+          "type": "perk",
+          "settings": { "icon": "🎁", "text": "Early access" }
+        }
+      },
+      "block_order": ["perk-1", "perk-2", "perk-3"],
+      "settings": {
+        "eyebrow": "Join the Community",
+        "heading": "Get 10% Off Your First Order",
+        "subheading": "Subscribe for exclusive offers, new arrivals, and style inspiration.",
+        "show_perks": true
+      }
+    }
+  },
+  "order": ["hero", "multi-column", "rich-text", "newsletter"]
+}

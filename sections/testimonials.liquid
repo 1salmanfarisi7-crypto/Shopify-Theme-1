@@ -1,0 +1,360 @@
+{% comment %}
+  Section: Testimonials
+  Full-featured testimonials slider with photos, star ratings, quotes
+{% endcomment %}
+
+<section
+  class="testimonials-section section-padding"
+  style="background: {{ section.settings.bg_color }}; color: {{ section.settings.text_color }};"
+  id="testimonials-{{ section.id }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="container">
+    {% if section.settings.heading != blank or section.settings.eyebrow != blank %}
+      <div class="testimonials-header reveal" style="text-align:{{ section.settings.text_align | default: 'center' }};">
+        {% if section.settings.eyebrow != blank %}
+          <p class="section-eyebrow">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        {% if section.settings.heading != blank %}
+          <h2 class="text-display-sm">{{ section.settings.heading }}</h2>
+        {% endif %}
+        {% if section.settings.subheading != blank %}
+          <p class="testimonials-subheading">{{ section.settings.subheading }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if section.blocks.size > 0 %}
+      <div class="swiper testimonials-swiper" data-swiper data-swiper-id="testimonials-{{ section.id }}">
+        <div class="swiper-wrapper">
+          {% for block in section.blocks %}
+            <div class="swiper-slide testimonial-slide" {{ block.shopify_attributes }}>
+              <div class="testimonial-card {% if section.settings.card_style == 'elevated' %}testimonial-card--elevated{% endif %}">
+                <!-- Quote icon -->
+                <div class="testimonial-quote-icon">
+                  <svg width="32" height="24" viewBox="0 0 32 24" fill="currentColor" opacity="0.12">
+                    <path d="M0 24V14.4C0 6.4 5.33333 1.6 16 0l2.1333 3.2C12.8 4.26667 10.1333 6.4 9.6 9.6H14.4V24H0zM17.6 24V14.4C17.6 6.4 22.9333 1.6 33.6 0l2.1333 3.2C30.4 4.26667 27.7333 6.4 27.2 9.6H32V24H17.6z"/>
+                  </svg>
+                </div>
+
+                <!-- Stars -->
+                {% if block.settings.rating > 0 %}
+                  <div class="testimonial-stars">
+                    {% render 'star-rating', rating: block.settings.rating, size: 16 %}
+                  </div>
+                {% endif %}
+
+                <!-- Text -->
+                {% if block.settings.quote != blank %}
+                  <blockquote class="testimonial-text">{{ block.settings.quote }}</blockquote>
+                {% endif %}
+
+                <!-- Author -->
+                <div class="testimonial-author">
+                  {% if block.settings.author_image %}
+                    <img
+                      src="{{ block.settings.author_image | image_url: width: 80 }}"
+                      alt="{{ block.settings.author_name }}"
+                      class="testimonial-avatar"
+                      width="44"
+                      height="44"
+                      loading="lazy"
+                    >
+                  {% else %}
+                    <div class="testimonial-avatar-placeholder" aria-hidden="true">
+                      {{ block.settings.author_name | slice: 0 | upcase }}
+                    </div>
+                  {% endif %}
+                  <div>
+                    {% if block.settings.author_name != blank %}
+                      <p class="testimonial-name">{{ block.settings.author_name }}</p>
+                    {% endif %}
+                    {% if block.settings.author_title != blank %}
+                      <p class="testimonial-title-text">{{ block.settings.author_title }}</p>
+                    {% endif %}
+                  </div>
+                </div>
+
+                {% if block.settings.product != blank %}
+                  {% assign reviewed_product = all_products[block.settings.product] %}
+                  {% if reviewed_product %}
+                    <a href="{{ reviewed_product.url }}" class="testimonial-product">
+                      <img src="{{ reviewed_product.featured_image | image_url: width: 56 }}" alt="{{ reviewed_product.title }}" width="40" height="40">
+                      <span>{{ reviewed_product.title }}</span>
+                    </a>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="swiper-pagination testimonials-pagination"></div>
+        {% if section.settings.show_arrows %}
+          <button class="swiper-button-prev"></button>
+          <button class="swiper-button-next"></button>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+.testimonials-header { margin-bottom: 3.5rem; }
+.testimonials-subheading { font-size: var(--text-lg); opacity: 0.65; margin-top: 0.875rem; max-width: 500px; margin-inline: auto; }
+
+.testimonials-swiper { padding-bottom: 3.5rem !important; }
+.testimonial-slide {
+  height: auto;
+  padding: 0.25rem;
+}
+
+.testimonial-card {
+  background: {{ section.settings.card_bg | default: 'var(--color-surface)' }};
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-xl);
+  padding: 2.25rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.testimonial-card--elevated { box-shadow: var(--shadow-md); border: none; }
+
+.testimonial-quote-icon { margin-bottom: 1.25rem; color: var(--color-accent); }
+.testimonial-stars { margin-bottom: 1rem; }
+
+.testimonial-text {
+  font-family: var(--font-display);
+  font-size: {{ section.settings.quote_size | default: 'var(--text-xl)' }};
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--color-text);
+  flex: 1;
+  margin-bottom: 1.75rem;
+  font-style: italic;
+}
+
+.testimonial-author {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+.testimonial-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.testimonial-avatar-placeholder {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: var(--text-base);
+  flex-shrink: 0;
+}
+.testimonial-name { font-weight: 600; font-size: var(--text-sm); color: var(--color-text); }
+.testimonial-title-text { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 2px; }
+
+.testimonial-product {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast);
+}
+.testimonial-product:hover { color: var(--color-accent); }
+.testimonial-product img { width: 36px; height: 36px; border-radius: var(--border-radius); object-fit: cover; }
+
+.testimonials-pagination { bottom: 0 !important; }
+</style>
+
+<script>
+(function () {
+  window.LuxeTheme = window.LuxeTheme || {};
+  window.LuxeTheme.swipers = window.LuxeTheme.swipers || {};
+
+  function initTestimonialSwiper() {
+    const el = document.querySelector('#testimonials-{{ section.id }} .testimonials-swiper');
+    if (!el || typeof Swiper === 'undefined') return;
+    const id = 'testimonials-{{ section.id }}';
+    if (window.LuxeTheme.swipers[id]) window.LuxeTheme.swipers[id].destroy(true, true);
+    window.LuxeTheme.swipers[id] = new Swiper(el, {
+      slidesPerView: 1,
+      spaceBetween: 24,
+      loop: {{ section.settings.loop | json }},
+      grabCursor: true,
+      keyboard: { enabled: true },
+      autoplay: {% if section.settings.autoplay %}{ delay: {{ section.settings.autoplay_speed | default: 5000 }}, disableOnInteraction: true }{% else %}false{% endif %},
+      pagination: { el: el.parentElement.querySelector('.testimonials-pagination'), clickable: true },
+      navigation: {
+        nextEl: el.parentElement.querySelector('.swiper-button-next'),
+        prevEl: el.parentElement.querySelector('.swiper-button-prev')
+      },
+      breakpoints: {
+        640: { slidesPerView: {{ section.settings.slides_mobile | default: 1 }}, spaceBetween: 20 },
+        768: { slidesPerView: {{ section.settings.slides_tablet | default: 2 }}, spaceBetween: 24 },
+        1024: { slidesPerView: {{ section.settings.slides_desktop | default: 3 }}, spaceBetween: 28 }
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initTestimonialSwiper); }
+  else { initTestimonialSwiper(); }
+  document.addEventListener('shopify:section:load', (e) => { if (e.target.id === 'shopify-section-{{ section.id }}') initTestimonialSwiper(); });
+  document.addEventListener('shopify:section:unload', () => {
+    const id = 'testimonials-{{ section.id }}';
+    if (window.LuxeTheme.swipers[id]) { window.LuxeTheme.swipers[id].destroy(true, true); delete window.LuxeTheme.swipers[id]; }
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "What Customers Say"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Loved by Thousands"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Header alignment",
+      "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }],
+      "default": "center"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#FAFAF8"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "Card style",
+      "options": [{ "value": "bordered", "label": "Bordered" }, { "value": "elevated", "label": "Elevated" }],
+      "default": "bordered"
+    },
+    {
+      "type": "range",
+      "id": "slides_desktop",
+      "label": "Cards per row (desktop)",
+      "min": 1, "max": 4, "step": 1, "default": 3
+    },
+    {
+      "type": "range",
+      "id": "slides_tablet",
+      "label": "Cards per row (tablet)",
+      "min": 1, "max": 3, "step": 1, "default": 2
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Autoplay speed (ms)",
+      "min": 2000, "max": 8000, "step": 500, "default": 5000
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "Loop",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Star rating",
+          "min": 0, "max": 5, "step": 0.5, "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "default": "The quality is absolutely outstanding. I've been a customer for three years and every piece feels like it was made just for me."
+        },
+        {
+          "type": "image_picker",
+          "id": "author_image",
+          "label": "Author photo"
+        },
+        {
+          "type": "text",
+          "id": "author_name",
+          "label": "Author name",
+          "default": "Sarah M."
+        },
+        {
+          "type": "text",
+          "id": "author_title",
+          "label": "Author title / location",
+          "default": "Verified Buyer"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Reviewed product (optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials",
+      "blocks": [
+        { "type": "testimonial", "settings": { "rating": 5, "quote": "Absolutely stunning quality. Every detail is perfect and the craftsmanship is second to none.", "author_name": "Emily R.", "author_title": "Verified Buyer" } },
+        { "type": "testimonial", "settings": { "rating": 5, "quote": "I was blown away by how quickly my order arrived. The packaging alone made it feel like a luxury gift.", "author_name": "James K.", "author_title": "Loyal Customer" } },
+        { "type": "testimonial", "settings": { "rating": 5, "quote": "The quality far exceeded my expectations. Worth every penny and I'll definitely be ordering again.", "author_name": "Maria T.", "author_title": "Verified Buyer" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

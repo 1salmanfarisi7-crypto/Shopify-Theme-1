@@ -1,0 +1,52 @@
+{% comment %}
+  Snippet: blog-post-card.liquid
+  Reusable blog post card
+{% endcomment %}
+
+<article class="blog-card">
+  {% if section.settings.show_image != false and article.image %}
+    <a href="{{ article.url }}" class="blog-card__image-link">
+      <div class="blog-card__image-wrap" style="aspect-ratio:{{ section.settings.image_ratio | default: '16/9' }};">
+        <img
+          src="{{ article.image | image_url: width: 800 }}"
+          alt="{{ article.image.alt | default: article.title | escape }}"
+          loading="lazy"
+        >
+      </div>
+    </a>
+  {% endif %}
+
+  <div class="blog-card__body">
+    {% if article.tags.size > 0 %}
+      <div class="blog-card__tags">
+        {% for tag in article.tags limit: 2 %}
+          <a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="tag tag-xs">{{ tag }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <h3 class="blog-card__title">
+      <a href="{{ article.url }}">{{ article.title }}</a>
+    </h3>
+
+    {% if section.settings.show_excerpt and article.excerpt != blank %}
+      <p class="blog-card__excerpt">{{ article.excerpt | strip_html | truncate: 100 }}</p>
+    {% endif %}
+
+    <div class="blog-card__meta">
+      {% if section.settings.show_author %}
+        <span class="blog-card__author">{{ article.author }}</span>
+      {% endif %}
+      {% if section.settings.show_date %}
+        <time class="blog-card__date" datetime="{{ article.published_at | date: '%Y-%m-%d' }}">
+          {{ article.published_at | date: '%b %d, %Y' }}
+        </time>
+      {% endif %}
+    </div>
+
+    <a href="{{ article.url }}" class="blog-card__read-more">
+      Read More
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </div>
+</article>

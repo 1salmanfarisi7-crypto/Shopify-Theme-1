@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Gift Card — {{ shop.name }}</title>
+  {{ content_for_header }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  {{ 'theme.css' | asset_url | stylesheet_tag }}
+</head>
+<body style="background:#FAFAF8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;">
+  <div style="max-width:560px;width:100%;text-align:center;">
+    <h1 style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:300;letter-spacing:-0.02em;margin-bottom:0.5rem;">{{ shop.name }}</h1>
+    <p style="color:#888;margin-bottom:2.5rem;">Gift Card</p>
+
+    <div style="background:white;border-radius:1.25rem;padding:2.5rem;box-shadow:0 4px 32px rgba(0,0,0,0.08);margin-bottom:2rem;">
+      {% if gift_card.enabled %}
+        <p style="font-size:3rem;font-weight:600;color:#0A0A0A;letter-spacing:-0.03em;margin-bottom:0.25rem;">{{ gift_card.balance | money }}</p>
+        <p style="color:#888;font-size:0.875rem;margin-bottom:2rem;">remaining balance</p>
+
+        <div style="background:#FAFAF8;border-radius:0.75rem;padding:1.25rem;margin-bottom:1.5rem;">
+          <p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;color:#888;margin-bottom:0.5rem;">Gift Card Code</p>
+          <p style="font-family:'DM Mono',monospace;font-size:1.25rem;letter-spacing:0.15em;color:#0A0A0A;" id="gift-card-code">{{ gift_card.code | format_code }}</p>
+        </div>
+
+        <button
+          onclick="navigator.clipboard.writeText('{{ gift_card.code }}').then(()=>this.textContent='Copied!')"
+          style="background:#C9A96E;color:white;border:none;border-radius:0.5rem;padding:0.75rem 1.5rem;font-size:0.875rem;font-weight:500;cursor:pointer;"
+        >Copy Code</button>
+
+        {% if gift_card.pass_url %}
+          <div style="margin-top:1.5rem;">
+            <a href="{{ gift_card.pass_url }}" style="font-size:0.875rem;color:#C9A96E;">Add to Apple Wallet</a>
+          </div>
+        {% endif %}
+
+        <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid #F0F0EE;">
+          <p style="font-size:0.75rem;color:#aaa;">
+            {% if gift_card.expires_on %}Expires {{ gift_card.expires_on | date: '%B %d, %Y' }} · {% endif %}
+            <a href="{{ shop.url }}" style="color:#C9A96E;">Shop at {{ shop.name }}</a>
+          </p>
+        </div>
+      {% else %}
+        <p style="color:#888;">This gift card has been disabled.</p>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

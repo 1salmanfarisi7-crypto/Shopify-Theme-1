@@ -1,0 +1,129 @@
+{% comment %}
+  Section: Related Products
+  Shows related products via Shopify recommendations API
+{% endcomment %}
+
+<section
+  class="related-products section-padding"
+  id="related-{{ section.id }}"
+  data-product-id="{{ product.id }}"
+  data-limit="{{ section.settings.products_to_show }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="container">
+    <div class="related-header reveal">
+      {% if section.settings.heading != blank %}
+        <h2 class="text-display-sm">{{ section.settings.heading }}</h2>
+      {% endif %}
+    </div>
+
+    <div class="swiper related-swiper">
+      <div class="swiper-wrapper related-products-grid" id="related-products-list-{{ section.id }}">
+        <!-- Populated by JS via Shopify Recommendations API -->
+        {% for i in (1..section.settings.products_to_show) %}
+          <div class="swiper-slide">
+            {% render 'product-card-placeholder' %}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="swiper-pagination related-pagination"></div>
+      <button class="swiper-button-prev"></button>
+      <button class="swiper-button-next"></button>
+    </div>
+  </div>
+</section>
+
+<style>
+.related-header { margin-bottom: 2.5rem; }
+.related-swiper { padding-bottom: 3rem !important; }
+.related-swiper .swiper-slide { width: 260px !important; }
+@media (max-width: 640px) { .related-swiper .swiper-slide { width: 200px !important; } }
+</style>
+
+<script>
+(function () {
+  window.LuxeTheme = window.LuxeTheme || {};
+  window.LuxeTheme.swipers = window.LuxeTheme.swipers || {};
+
+  function initRelatedSwiper() {
+    const el = document.querySelector('#related-{{ section.id }} .related-swiper');
+    if (!el || typeof Swiper === 'undefined') return;
+    const id = 'related-{{ section.id }}';
+    if (window.LuxeTheme.swipers[id]) window.LuxeTheme.swipers[id].destroy(true, true);
+    window.LuxeTheme.swipers[id] = new Swiper(el, {
+      slidesPerView: 'auto',
+      spaceBetween: 20,
+      grabCursor: true,
+      keyboard: { enabled: true },
+      pagination: { el: el.parentElement.querySelector('.related-pagination'), clickable: true },
+      navigation: {
+        nextEl: el.parentElement.querySelector('.swiper-button-next'),
+        prevEl: el.parentElement.querySelector('.swiper-button-prev')
+      }
+    });
+  }
+
+  async function loadRelated() {
+    const section = document.getElementById('related-{{ section.id }}');
+    if (!section) return;
+    const productId = section.dataset.productId;
+    const limit = section.dataset.limit || 6;
+    try {
+      const res = await fetch(`/recommendations/products.json?product_id=${productId}&limit=${limit}`);
+      const data = await res.json();
+      const list = document.getElementById('related-products-list-{{ section.id }}');
+      if (!list || !data.products?.length) return;
+      list.innerHTML = data.products.map(p => `
+        <div class="swiper-slide">
+          <article class="product-card">
+            <div class="product-card__media">
+              <a href="${p.url}">
+                <img src="${p.featured_image}" alt="${p.title}" loading="lazy" width="400" height="500">
+              </a>
+              <div class="product-card__badges">
+                ${p.compare_at_price > p.price ? '<span class="badge badge-sale">Sale</span>' : ''}
+              </div>
+            </div>
+            <div class="product-card__info">
+              <h3 class="product-card__title"><a href="${p.url}">${p.title}</a></h3>
+              <div class="product-card__price">
+                <span class="price ${p.compare_at_price > p.price ? 'price-sale' : ''}">$${(p.price / 100).toFixed(2)}</span>
+                ${p.compare_at_price > p.price ? `<span class="price-compare">$${(p.compare_at_price / 100).toFixed(2)}</span>` : ''}
+              </div>
+            </div>
+          </article>
+        </div>`
+      ).join('');
+      initRelatedSwiper();
+    } catch (e) {
+      console.warn('Related products failed:', e);
+      document.getElementById('related-{{ section.id }}')?.remove();
+    }
+  }
+
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', loadRelated); }
+  else { loadRelated(); }
+  document.addEventListener('shopify:section:load', (e) => { if (e.target.id === 'shopify-section-{{ section.id }}') loadRelated(); });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Related Products",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "You May Also Like"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 2, "max": 10, "step": 1, "default": 6
+    }
+  ],
+  "presets": [{ "name": "Related Products" }]
+}
+{% endschema %}

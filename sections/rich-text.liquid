@@ -1,0 +1,230 @@
+{% comment %}
+  Section: Rich Text
+  Centered text content with optional decorative elements
+{% endcomment %}
+
+<section
+  class="rich-text-section section-padding"
+  style="background: {{ section.settings.bg_color | default: 'var(--color-background)' }};"
+  {{ section.shopify_attributes }}
+>
+  <div class="container">
+    <div
+      class="rich-text-inner"
+      style="max-width: {{ section.settings.content_width | default: '720px' }}; margin-inline: auto; text-align: {{ section.settings.text_align | default: 'center' }};"
+    >
+      {% if section.settings.eyebrow != blank %}
+        <p class="section-eyebrow reveal {% if section.settings.text_align == 'center' %}justify-center{% endif %}">
+          {{ section.settings.eyebrow }}
+        </p>
+      {% endif %}
+
+      {% if section.settings.heading != blank %}
+        <h2
+          class="rich-text-heading reveal reveal-delay-1"
+          style="font-size: {{ section.settings.heading_size | default: 'var(--text-display-sm)' }};"
+        >{{ section.settings.heading }}</h2>
+      {% endif %}
+
+      {% if section.settings.subheading != blank %}
+        <p class="rich-text-subheading reveal reveal-delay-2">{{ section.settings.subheading }}</p>
+      {% endif %}
+
+      {% if section.settings.text != blank %}
+        <div class="rich-text-body rte reveal reveal-delay-2">{{ section.settings.text }}</div>
+      {% endif %}
+
+      {% if section.settings.btn_label != blank or section.settings.btn_label_2 != blank %}
+        <div class="rich-text-actions reveal reveal-delay-3">
+          {% if section.settings.btn_label != blank %}
+            <a href="{{ section.settings.btn_link | default: '#' }}" class="btn btn-lg {{ section.settings.btn_style | default: 'btn-primary' }}">
+              {{ section.settings.btn_label }}
+            </a>
+          {% endif %}
+          {% if section.settings.btn_label_2 != blank %}
+            <a href="{{ section.settings.btn_link_2 | default: '#' }}" class="btn btn-lg btn-ghost">
+              {{ section.settings.btn_label_2 }}
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<style>
+.rich-text-heading {
+  font-family: var(--font-display);
+  font-size: var(--text-display-sm);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+}
+.rich-text-subheading {
+  font-size: var(--text-xl);
+  color: var(--color-text-muted);
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
+}
+.rich-text-body {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+  line-height: 1.75;
+  margin-bottom: 2.5rem;
+}
+.rich-text-body p + p { margin-top: 1em; }
+.rich-text-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.section-eyebrow.justify-center { justify-content: center; }
+</style>
+
+{% schema %}
+{
+  "name": "Rich Text",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Tell your brand story"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        {
+          "value": "var(--text-headline-lg)",
+          "label": "Small"
+        },
+        {
+          "value": "var(--text-display-sm)",
+          "label": "Medium"
+        },
+        {
+          "value": "var(--text-display-md)",
+          "label": "Large"
+        },
+        {
+          "value": "var(--text-display-lg)",
+          "label": "Extra Large"
+        }
+      ],
+      "default": "var(--text-display-sm)"
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "content_width",
+      "label": "Content max width",
+      "options": [
+        {
+          "value": "560px",
+          "label": "Narrow"
+        },
+        {
+          "value": "720px",
+          "label": "Medium"
+        },
+        {
+          "value": "960px",
+          "label": "Wide"
+        }
+      ],
+      "default": "720px"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "text",
+      "id": "btn_label",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "btn_link",
+      "label": "Button link"
+    },
+    {
+      "type": "select",
+      "id": "btn_style",
+      "label": "Button style",
+      "options": [
+        {
+          "value": "btn-primary",
+          "label": "Primary"
+        },
+        {
+          "value": "btn-accent",
+          "label": "Accent"
+        },
+        {
+          "value": "btn-outline",
+          "label": "Outline"
+        }
+      ],
+      "default": "btn-primary"
+    },
+    {
+      "type": "text",
+      "id": "btn_label_2",
+      "label": "Secondary button"
+    },
+    {
+      "type": "url",
+      "id": "btn_link_2",
+      "label": "Secondary button link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Rich Text",
+      "settings": {
+        "heading": "Our Story",
+        "subheading": "Built on a foundation of craft, beauty, and intention.",
+        "text": "<p>We believe that great design speaks for itself. Every product in our collection is carefully curated to bring timeless elegance into everyday life.</p>",
+        "text_align": "center"
+      }
+    }
+  ]
+}
+{% endschema %}

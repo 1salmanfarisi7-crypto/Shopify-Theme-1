@@ -1,0 +1,528 @@
+{% comment %}
+  Section: Hero Banner
+  Full-screen hero with optional Swiper slider, video support, overlays
+{% endcomment %}
+
+{% assign slide_count = section.blocks | where: 'type', 'slide' | size %}
+
+<section
+  class="hero-section {% if slide_count > 1 %}hero-slider{% endif %}"
+  style="
+    --hero-height: {{ section.settings.height }};
+    --overlay-opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};
+  "
+  id="hero-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  {{ section.shopify_attributes }}
+>
+  {% if slide_count > 1 %}
+    <div class="swiper hero-swiper" data-swiper data-swiper-id="hero-{{ section.id }}">
+      <div class="swiper-wrapper">
+  {% endif %}
+
+  {% for block in section.blocks %}
+    {% if block.type == 'slide' %}
+      <div
+        class="hero-slide {% if slide_count == 1 %}hero-single{% else %}swiper-slide{% endif %}"
+        {{ block.shopify_attributes }}
+      >
+        <!-- Media -->
+        <div class="hero-media">
+          {% if block.settings.video_url != blank %}
+            <video
+              class="hero-video"
+              src="{{ block.settings.video_url }}"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+            ></video>
+          {% elsif block.settings.image != blank %}
+            <picture>
+              <source
+                media="(max-width: 767px)"
+                srcset="{{ block.settings.image_mobile | default: block.settings.image | image_url: width: 800 }}"
+              >
+              <img
+                src="{{ block.settings.image | image_url: width: 1920 }}"
+                srcset="
+                  {{ block.settings.image | image_url: width: 640 }} 640w,
+                  {{ block.settings.image | image_url: width: 1024 }} 1024w,
+                  {{ block.settings.image | image_url: width: 1440 }} 1440w,
+                  {{ block.settings.image | image_url: width: 1920 }} 1920w
+                "
+                sizes="100vw"
+                alt="{{ block.settings.image.alt | default: shop.name }}"
+                class="hero-img"
+                {% if forloop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                width="{{ block.settings.image.width }}"
+                height="{{ block.settings.image.height }}"
+              >
+            </picture>
+          {% else %}
+            <div class="hero-placeholder" style="background: linear-gradient(135deg, {{ block.settings.bg_color | default: '#1a1a1a' }} 0%, {{ block.settings.bg_color_2 | default: '#2d2d2d' }} 100%);"></div>
+          {% endif %}
+          <div class="hero-overlay"></div>
+        </div>
+
+        <!-- Content -->
+        <div class="hero-content container">
+          <div class="hero-content-inner hero-align-{{ block.settings.content_align }}">
+            {% if block.settings.eyebrow != blank %}
+              <p class="hero-eyebrow animate-fade-up" style="animation-delay:0.1s">{{ block.settings.eyebrow }}</p>
+            {% endif %}
+
+            {% if block.settings.heading != blank %}
+              <h1 class="hero-heading animate-fade-up" style="animation-delay:0.2s">
+                {{ block.settings.heading | newline_to_br }}
+              </h1>
+            {% endif %}
+
+            {% if block.settings.subheading != blank %}
+              <p class="hero-subheading animate-fade-up" style="animation-delay:0.3s">{{ block.settings.subheading }}</p>
+            {% endif %}
+
+            {% if block.settings.btn_label != blank or block.settings.btn_label_2 != blank %}
+              <div class="hero-actions animate-fade-up" style="animation-delay:0.4s">
+                {% if block.settings.btn_label != blank %}
+                  <a
+                    href="{{ block.settings.btn_link | default: '#' }}"
+                    class="btn btn-lg {{ block.settings.btn_style | default: 'btn-surface' }}"
+                  >{{ block.settings.btn_label }}</a>
+                {% endif %}
+                {% if block.settings.btn_label_2 != blank %}
+                  <a
+                    href="{{ block.settings.btn_link_2 | default: '#' }}"
+                    class="btn btn-lg btn-ghost-white"
+                  >{{ block.settings.btn_label_2 }}</a>
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Scroll Indicator (first slide only) -->
+        {% if forloop.first and section.settings.show_scroll_indicator %}
+          <div class="hero-scroll-indicator">
+            <span class="hero-scroll-line"></span>
+            <span class="hero-scroll-text">Scroll</span>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% endfor %}
+
+  {% if slide_count > 1 %}
+      </div><!-- .swiper-wrapper -->
+
+      {% if section.settings.show_pagination %}
+        <div class="swiper-pagination hero-pagination"></div>
+      {% endif %}
+
+      {% if section.settings.show_arrows %}
+        <button class="swiper-button-prev hero-arrow"></button>
+        <button class="swiper-button-next hero-arrow"></button>
+      {% endif %}
+    </div><!-- .swiper -->
+  {% endif %}
+</section>
+
+<style>
+.hero-section {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.hero-slide, .hero-single {
+  position: relative;
+  height: var(--hero-height);
+  min-height: 480px;
+}
+@media (max-width: 767px) {
+  .hero-slide, .hero-single { height: {{ section.settings.height_mobile | default: '70vh' }}; }
+}
+.hero-media { position: absolute; inset: 0; }
+.hero-img { width: 100%; height: 100%; object-fit: cover; }
+.hero-video { width: 100%; height: 100%; object-fit: cover; }
+.hero-placeholder { width: 100%; height: 100%; }
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: {{ section.settings.overlay_color | default: '#000000' }};
+  opacity: var(--overlay-opacity);
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+.hero-content-inner { pointer-events: all; max-width: 720px; }
+.hero-align-center { margin-inline: auto; text-align: center; }
+.hero-align-center .hero-eyebrow { justify-content: center; }
+.hero-align-center .hero-actions { justify-content: center; }
+.hero-align-right { margin-left: auto; text-align: right; }
+.hero-align-right .hero-eyebrow { justify-content: flex-end; }
+.hero-align-right .hero-actions { justify-content: flex-end; }
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 1rem;
+}
+.hero-eyebrow::before {
+  content: '';
+  width: 32px;
+  height: 1px;
+  background: var(--color-accent);
+}
+.hero-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 6rem);
+  font-weight: 300;
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  color: white;
+  margin-bottom: 1.25rem;
+  text-shadow: 0 2px 20px rgba(0,0,0,0.15);
+}
+.hero-subheading {
+  font-size: var(--text-lg);
+  color: rgba(255,255,255,0.82);
+  margin-bottom: 2rem;
+  max-width: 540px;
+  line-height: 1.6;
+}
+.hero-align-center .hero-subheading { margin-inline: auto; }
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+/* Ghost white variant for hero */
+.btn-ghost-white {
+  background: transparent;
+  color: white;
+  border-color: rgba(255,255,255,0.5);
+}
+.btn-ghost-white:hover { background: rgba(255,255,255,0.12); border-color: white; }
+
+/* Scroll indicator */
+.hero-scroll-indicator {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgba(255,255,255,0.6);
+}
+.hero-scroll-text {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.hero-scroll-line {
+  width: 1px;
+  height: 40px;
+  background: rgba(255,255,255,0.4);
+  animation: scrollLine 2s ease-in-out infinite;
+  transform-origin: top;
+}
+@keyframes scrollLine {
+  0%, 100% { transform: scaleY(0.3) translateY(0); opacity: 0.4; }
+  50% { transform: scaleY(1) translateY(0); opacity: 1; }
+}
+
+/* Hero Swiper nav */
+.hero-pagination { bottom: 2rem !important; }
+.hero-pagination .swiper-pagination-bullet { background: white !important; }
+.hero-arrow { color: white !important; }
+.hero-arrow::after { color: white !important; }
+</style>
+
+<script>
+(function () {
+  window.LuxeTheme = window.LuxeTheme || {};
+  window.LuxeTheme.swipers = window.LuxeTheme.swipers || {};
+
+  function initHeroSwiper(sectionEl) {
+    const swiperEl = sectionEl.querySelector('.hero-swiper');
+    if (!swiperEl) return;
+    const id = swiperEl.dataset.swiperId;
+    if (window.LuxeTheme.swipers[id]) {
+      window.LuxeTheme.swipers[id].destroy(true, true);
+    }
+    if (typeof Swiper === 'undefined') {
+      document.addEventListener('DOMContentLoaded', () => init());
+      return;
+    }
+    window.LuxeTheme.swipers[id] = new Swiper(swiperEl, {
+      loop: {{ section.settings.loop | json }},
+      speed: {{ section.settings.transition_speed | default: 700 }},
+      autoplay: {% if section.settings.autoplay %}{ delay: {{ section.settings.autoplay_speed | default: 5000 }}, disableOnInteraction: false, pauseOnMouseEnter: true }{% else %}false{% endif %},
+      effect: '{{ section.settings.transition_effect | default: "fade" }}',
+      fadeEffect: { crossFade: true },
+      pagination: {
+        el: sectionEl.querySelector('.hero-pagination'),
+        clickable: true
+      },
+      navigation: {
+        nextEl: sectionEl.querySelector('.swiper-button-next'),
+        prevEl: sectionEl.querySelector('.swiper-button-prev')
+      },
+      keyboard: { enabled: true },
+      a11y: { enabled: true }
+    });
+  }
+
+  function init() {
+    const section = document.getElementById('hero-{{ section.id }}');
+    if (section) initHeroSwiper(section);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  document.addEventListener('shopify:section:load', (e) => {
+    if (e.target.contains(document.getElementById('hero-{{ section.id }}'))) init();
+  });
+  document.addEventListener('shopify:section:unload', (e) => {
+    const id = 'hero-{{ section.id }}';
+    if (window.LuxeTheme.swipers[id]) {
+      window.LuxeTheme.swipers[id].destroy(true, true);
+      delete window.LuxeTheme.swipers[id];
+    }
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Hero Banner",
+  "settings": [
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Height",
+      "options": [
+        { "value": "100vh", "label": "Full screen" },
+        { "value": "90vh", "label": "90% screen" },
+        { "value": "80vh", "label": "80% screen" },
+        { "value": "70vh", "label": "70% screen" },
+        { "value": "600px", "label": "600px" },
+        { "value": "500px", "label": "500px" }
+      ],
+      "default": "90vh"
+    },
+    {
+      "type": "select",
+      "id": "height_mobile",
+      "label": "Mobile height",
+      "options": [
+        { "value": "100vh", "label": "Full screen" },
+        { "value": "80vh", "label": "80% screen" },
+        { "value": "70vh", "label": "70% screen" },
+        { "value": "500px", "label": "500px" }
+      ],
+      "default": "70vh"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity (%)",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "default": 35
+    },
+    {
+      "type": "checkbox",
+      "id": "show_scroll_indicator",
+      "label": "Show scroll indicator",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Slider settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Autoplay speed (ms)",
+      "min": 2000,
+      "max": 8000,
+      "step": 500,
+      "default": 5000
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "Loop",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "transition_effect",
+      "label": "Transition effect",
+      "options": [
+        { "value": "fade", "label": "Fade" },
+        { "value": "slide", "label": "Slide" }
+      ],
+      "default": "fade"
+    },
+    {
+      "type": "range",
+      "id": "transition_speed",
+      "label": "Transition speed (ms)",
+      "min": 300,
+      "max": 1500,
+      "step": 100,
+      "default": 800
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pagination",
+      "label": "Show pagination dots",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Background image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "Mobile background image"
+        },
+        {
+          "type": "url",
+          "id": "video_url",
+          "label": "Background video URL (.mp4)"
+        },
+        {
+          "type": "color",
+          "id": "bg_color",
+          "label": "Fallback background color",
+          "default": "#1A1A1A"
+        },
+        {
+          "type": "select",
+          "id": "content_align",
+          "label": "Content alignment",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow text",
+          "default": "New Collection"
+        },
+        {
+          "type": "textarea",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Crafted for\nthe Modern Era"
+        },
+        {
+          "type": "text",
+          "id": "subheading",
+          "label": "Subheading",
+          "default": "Discover our curated selection of premium pieces"
+        },
+        {
+          "type": "text",
+          "id": "btn_label",
+          "label": "Button label",
+          "default": "Shop Collection"
+        },
+        {
+          "type": "url",
+          "id": "btn_link",
+          "label": "Button link"
+        },
+        {
+          "type": "select",
+          "id": "btn_style",
+          "label": "Button style",
+          "options": [
+            { "value": "btn-surface", "label": "White/Surface" },
+            { "value": "btn-accent",  "label": "Accent" },
+            { "value": "btn-outline", "label": "Outline" }
+          ],
+          "default": "btn-surface"
+        },
+        {
+          "type": "text",
+          "id": "btn_label_2",
+          "label": "Secondary button label"
+        },
+        {
+          "type": "url",
+          "id": "btn_link_2",
+          "label": "Secondary button link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Banner",
+      "blocks": [
+        {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "New Collection",
+            "heading": "Crafted for\nthe Modern Era",
+            "subheading": "Discover our curated selection of premium pieces",
+            "btn_label": "Shop Collection",
+            "content_align": "left"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

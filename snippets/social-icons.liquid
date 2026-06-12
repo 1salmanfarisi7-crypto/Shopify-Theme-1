@@ -1,0 +1,58 @@
+{% comment %}
+  Snippet: social-icons.liquid
+  Renders social media icons from theme settings
+  Accepts:
+  - size: {Number} icon size in px (default 20)
+  - color: {String} icon color (default currentColor)
+{% endcomment %}
+
+{% assign icon_size = size | default: 20 %}
+
+<div class="social-icons" aria-label="Social media links">
+  {% if settings.social_instagram != blank %}
+    <a href="{{ settings.social_instagram }}" class="social-icon" target="_blank" rel="noopener" aria-label="Instagram">
+      <svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+    </a>
+  {% endif %}
+  {% if settings.social_facebook != blank %}
+    <a href="{{ settings.social_facebook }}" class="social-icon" target="_blank" rel="noopener" aria-label="Facebook">
+      <svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+    </a>
+  {% endif %}
+  {% if settings.social_twitter != blank %}
+    <a href="{{ settings.social_twitter }}" class="social-icon" target="_blank" rel="noopener" aria-label="Twitter / X">
+      <svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+  {% endif %}
+  {% if settings.social_pinterest != blank %}
+    <a href="{{ settings.social_pinterest }}" class="social-icon" target="_blank" rel="noopener" aria-label="Pinterest">
+      <svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.236 2.636 7.855 6.356 9.312-.088-.791-.167-2.005.035-2.868.181-.787 1.203-5.105 1.203-5.105s-.307-.614-.307-1.524c0-1.428.828-2.497 1.859-2.497.877 0 1.302.659 1.302 1.449 0 .882-.562 2.204-.853 3.428-.242 1.023.511 1.856 1.517 1.856 1.82 0 3.222-1.919 3.222-4.689 0-2.45-1.762-4.163-4.278-4.163-2.914 0-4.625 2.185-4.625 4.443 0 .879.339 1.821.761 2.336a.305.305 0 01.071.291c-.078.322-.25 1.023-.284 1.166-.045.188-.151.228-.347.137-1.299-.605-2.112-2.508-2.112-4.035 0-3.282 2.383-6.3 6.875-6.3 3.608 0 6.415 2.572 6.415 6.004 0 3.583-2.259 6.462-5.394 6.462-1.054 0-2.045-.548-2.384-1.194l-.647 2.417c-.234.903-.868 2.032-1.294 2.72.977.302 2.012.465 3.085.465C17.523 22 22 17.523 22 12S17.523 2 12 2z"/></svg>
+    </a>
+  {% endif %}
+  {% if settings.social_tiktok != blank %}
+    <a href="{{ settings.social_tiktok }}" class="social-icon" target="_blank" rel="noopener" aria-label="TikTok">
+      <svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.28 6.28 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.75a8.17 8.17 0 004.78 1.52V6.82a4.85 4.85 0 01-1.01-.13z"/></svg>
+    </a>
+  {% endif %}
+  {% if settings.social_youtube != blank %}
+    <a href="{{ settings.social_youtube }}" class="social-icon" target="_blank" rel="noopener" aria-label="YouTube">
+      <svg width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22.54 6.42a2.78 2.78 0 00-1.94-1.96C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 00-1.94 1.96A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.4 19.54C5.12 20 12 20 12 20s6.88 0 8.6-.46a2.78 2.78 0 001.94-1.96A29 29 0 0023 12a29 29 0 00-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
+    </a>
+  {% endif %}
+</div>
+
+<style>
+.social-icons { display: flex; align-items: center; gap: 0.625rem; }
+.social-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--border-radius-full);
+  color: var(--color-text-muted);
+  transition: all var(--transition-fast);
+  border: 1px solid var(--color-border);
+}
+.social-icon:hover { color: var(--color-accent); border-color: var(--color-accent); background: var(--color-accent-light); }
+</style>

@@ -1,0 +1,52 @@
+{% comment %}
+  Section: Customer Register
+{% endcomment %}
+
+<section class="customer-auth-section section-padding" {{ section.shopify_attributes }}>
+  <div class="container">
+    <div class="customer-auth-card">
+      <h1 class="customer-auth-title">Create Account</h1>
+      {% form 'create_customer', id: 'customer-register-form' %}
+        {% if form.errors %}
+          <div class="form-error" role="alert">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            {{ form.errors | default_errors }}
+          </div>
+        {% endif %}
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="reg-first-name">First Name</label>
+            <input class="form-field" type="text" id="reg-first-name" name="customer[first_name]" autocomplete="given-name" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-last-name">Last Name</label>
+            <input class="form-field" type="text" id="reg-last-name" name="customer[last_name]" autocomplete="family-name" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email</label>
+          <input class="form-field" type="email" id="reg-email" name="customer[email]" autocomplete="email" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password</label>
+          <input class="form-field" type="password" id="reg-password" name="customer[password]" autocomplete="new-password" minlength="5" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-full" style="margin-top:1.75rem;">Create Account</button>
+      {% endform %}
+      <p class="customer-auth-switch">Already have an account? <a href="{{ routes.account_login_url }}">Sign in</a></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+@media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+</style>
+
+{% schema %}
+{
+  "name": "Customer Register",
+  "settings": [],
+  "presets": [{ "name": "Customer Register" }]
+}
+{% endschema %}

@@ -1,0 +1,201 @@
+{% comment %}
+  Section: Countdown Timer
+  Urgency countdown with configurable end date and custom messaging
+{% endcomment %}
+
+<section
+  class="countdown-section"
+  style="background: {{ section.settings.bg_color | default: 'var(--color-primary)' }}; color: {{ section.settings.text_color | default: '#FFFFFF' }}; padding-block: {{ section.settings.padding | default: '3rem' }};"
+  {{ section.shopify_attributes }}
+>
+  <div class="container">
+    <div class="countdown-inner reveal">
+      {% if section.settings.heading != blank %}
+        <div class="countdown-text">
+          {% if section.settings.eyebrow != blank %}
+            <p class="countdown-eyebrow">{{ section.settings.eyebrow }}</p>
+          {% endif %}
+          <h2 class="countdown-heading">{{ section.settings.heading }}</h2>
+          {% if section.settings.subheading != blank %}
+            <p class="countdown-subheading">{{ section.settings.subheading }}</p>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div
+        class="countdown-timer"
+        data-countdown="{{ section.settings.end_date }}"
+        aria-live="polite"
+        aria-label="Countdown timer"
+      >
+        <div class="countdown-unit">
+          <span class="countdown-number" data-unit="days">00</span>
+          <span class="countdown-label">Days</span>
+        </div>
+        <span class="countdown-sep">:</span>
+        <div class="countdown-unit">
+          <span class="countdown-number" data-unit="hours">00</span>
+          <span class="countdown-label">Hours</span>
+        </div>
+        <span class="countdown-sep">:</span>
+        <div class="countdown-unit">
+          <span class="countdown-number" data-unit="minutes">00</span>
+          <span class="countdown-label">Mins</span>
+        </div>
+        <span class="countdown-sep">:</span>
+        <div class="countdown-unit">
+          <span class="countdown-number" data-unit="seconds">00</span>
+          <span class="countdown-label">Secs</span>
+        </div>
+      </div>
+
+      {% if section.settings.btn_label != blank %}
+        <a href="{{ section.settings.btn_link | default: '/collections/sale' }}" class="btn btn-accent btn-lg countdown-btn">
+          {{ section.settings.btn_label }}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<style>
+.countdown-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2.5rem;
+}
+@media (min-width: 768px) {
+  .countdown-inner {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+}
+
+.countdown-eyebrow {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.6;
+  margin-bottom: 0.5rem;
+}
+.countdown-heading {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+.countdown-subheading { font-size: var(--text-base); opacity: 0.65; }
+
+.countdown-timer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+.countdown-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 72px;
+}
+.countdown-number {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  display: block;
+  background: rgba(255,255,255,0.08);
+  border-radius: var(--border-radius);
+  padding: 0.5rem 0.875rem;
+  min-width: 72px;
+  text-align: center;
+}
+.countdown-label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.55;
+  margin-top: 0.5rem;
+}
+.countdown-sep {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  opacity: 0.4;
+  margin-bottom: 1.5rem;
+  font-weight: 300;
+}
+</style>
+
+{% schema %}
+{
+  "name": "Countdown Timer",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Limited Time Offer"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Sale Ends Soon"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Up to 40% off sitewide — don't miss it."
+    },
+    {
+      "type": "text",
+      "id": "end_date",
+      "label": "End date (ISO format)",
+      "info": "Format: 2025-12-31T23:59:59",
+      "default": "2025-12-31T23:59:59"
+    },
+    {
+      "type": "text",
+      "id": "btn_label",
+      "label": "Button label",
+      "default": "Shop the Sale"
+    },
+    {
+      "type": "url",
+      "id": "btn_link",
+      "label": "Button link"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "default": "#0A0A0A"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "select",
+      "id": "padding",
+      "label": "Section padding",
+      "options": [
+        { "value": "2rem", "label": "Small" },
+        { "value": "3rem", "label": "Medium" },
+        { "value": "5rem", "label": "Large" }
+      ],
+      "default": "3rem"
+    }
+  ],
+  "presets": [{ "name": "Countdown Timer" }]
+}
+{% endschema %}

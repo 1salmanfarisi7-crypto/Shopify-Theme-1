@@ -1,0 +1,23 @@
+{% comment %}
+  Snippet: logo-item.liquid
+  Single logo item for logo list section
+{% endcomment %}
+
+{% if block.settings.link != blank %}
+  <a href="{{ block.settings.link }}" class="logo-item" target="_blank" rel="noopener" aria-label="{{ block.settings.alt }}">
+{% else %}
+  <div class="logo-item">
+{% endif %}
+
+{% if block.settings.image %}
+  <img
+    src="{{ block.settings.image | image_url: height: 80 }}"
+    alt="{{ block.settings.alt | default: block.settings.image.alt }}"
+    height="{{ section.settings.logo_height | default: 36 }}"
+    loading="lazy"
+  >
+{% else %}
+  <span class="logo-item-text">{{ block.settings.alt }}</span>
+{% endif %}
+
+{% if block.settings.link != blank %}</a>{% else %}</div>{% endif %}

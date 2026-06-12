@@ -1,0 +1,167 @@
+{% comment %}
+  Section: Announcement Bar
+  Scrolling ticker with multiple messages, dismissible
+{% endcomment %}
+
+{% if section.settings.show_announcement %}
+<div
+  class="announcement-bar"
+  x-data="{ visible: !sessionStorage.getItem('ann-{{ section.id }}-dismissed') }"
+  x-show="visible"
+  x-transition:leave="transition-all duration-300"
+  x-transition:leave-start="opacity-100 max-h-12"
+  x-transition:leave-end="opacity-0 max-h-0"
+  style="background: {{ section.settings.bg_color }}; color: {{ section.settings.text_color }}; display: block;"
+>
+  <div class="announcement-inner">
+    {% if section.blocks.size > 1 %}
+      <div class="ticker-wrapper" aria-label="Announcements">
+        <div class="ticker-track is-animated" aria-live="polite">
+          {% for i in (1..2) %}
+            {% for block in section.blocks %}
+              <span class="ticker-item" {{ block.shopify_attributes }}>
+                {% if block.settings.icon != blank %}
+                  <span class="ticker-icon">{{ block.settings.icon }}</span>
+                {% endif %}
+                {% if block.settings.link != blank %}
+                  <a href="{{ block.settings.link }}" class="ticker-link">{{ block.settings.text }}</a>
+                {% else %}
+                  {{ block.settings.text }}
+                {% endif %}
+                <span class="ticker-sep">·</span>
+              </span>
+            {% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+    {% elsif section.blocks.size == 1 %}
+      {% assign block = section.blocks.first %}
+      <div class="announcement-single" {{ block.shopify_attributes }}>
+        {% if block.settings.icon != blank %}<span>{{ block.settings.icon }}</span>{% endif %}
+        {% if block.settings.link != blank %}
+          <a href="{{ block.settings.link }}">{{ block.settings.text }}</a>
+        {% else %}
+          {{ block.settings.text }}
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if section.settings.show_close %}
+      <button
+        class="announcement-close"
+        @click="visible = false; sessionStorage.setItem('ann-{{ section.id }}-dismissed', '1')"
+        aria-label="Close announcement"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<style>
+.announcement-bar {
+  position: relative;
+  z-index: calc(var(--z-header) + 1);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  height: 38px;
+  overflow: hidden;
+}
+.announcement-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  position: relative;
+  padding-inline: 2rem;
+}
+.ticker-wrapper { overflow: hidden; flex: 1; }
+.ticker-track { display: flex; white-space: nowrap; }
+.ticker-item { padding-inline: 1.5rem; display: inline-flex; align-items: center; gap: 0.5rem; }
+.ticker-link { text-decoration: underline; text-underline-offset: 3px; opacity: 0.8; }
+.ticker-link:hover { opacity: 1; }
+.ticker-sep { opacity: 0.4; }
+.announcement-single { display: flex; align-items: center; gap: 0.5rem; }
+.announcement-single a { text-decoration: underline; text-underline-offset: 3px; }
+.announcement-close {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.6;
+  transition: opacity 0.15s;
+  padding: 4px;
+}
+.announcement-close:hover { opacity: 1; }
+</style>
+
+{% schema %}
+{
+  "name": "Announcement Bar",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_announcement",
+      "label": "Show announcement bar",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#0A0A0A"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_close",
+      "label": "Show close button",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "announcement",
+      "name": "Announcement",
+      "settings": [
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Icon or emoji",
+          "placeholder": "🚚"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Announcement text",
+          "default": "Free shipping on orders over $100"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link (optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement Bar",
+      "blocks": [
+        { "type": "announcement", "settings": { "icon": "🚚", "text": "Free shipping on orders over $100" } },
+        { "type": "announcement", "settings": { "icon": "✨", "text": "New arrivals every Thursday" } },
+        { "type": "announcement", "settings": { "icon": "🔒", "text": "Secure checkout & easy returns" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

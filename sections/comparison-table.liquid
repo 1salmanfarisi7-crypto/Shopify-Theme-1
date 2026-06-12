@@ -1,0 +1,245 @@
+{% comment %}
+  Section: Comparison Table
+  Feature comparison between products or plans
+{% endcomment %}
+
+<section
+  class="comparison-section section-padding"
+  style="background: {{ section.settings.bg_color | default: 'var(--color-background)' }};"
+  {{ section.shopify_attributes }}
+>
+  <div class="container">
+    {% if section.settings.heading != blank %}
+      <div class="section-header reveal" style="text-align:center; margin-bottom:3rem;">
+        {% if section.settings.eyebrow != blank %}
+          <p class="section-eyebrow justify-center">{{ section.settings.eyebrow }}</p>
+        {% endif %}
+        <h2 class="text-display-sm">{{ section.settings.heading }}</h2>
+        {% if section.settings.subheading != blank %}
+          <p style="color:var(--color-text-muted);font-size:var(--text-lg);margin-top:0.875rem;max-width:480px;margin-inline:auto;">{{ section.settings.subheading }}</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% assign col_blocks = section.blocks | where: 'type', 'column' %}
+    {% assign row_blocks = section.blocks | where: 'type', 'row' %}
+    {% assign col_count = col_blocks.size | plus: 1 %}
+
+    <div class="comparison-table-wrap reveal">
+      <table class="comparison-table" style="--col-count: {{ col_count }};">
+        <thead>
+          <tr>
+            <th class="comparison-feature-col">{{ section.settings.feature_col_label | default: 'Features' }}</th>
+            {% for block in col_blocks %}
+              <th class="comparison-col {% if block.settings.is_featured %}comparison-col--featured{% endif %}" {{ block.shopify_attributes }}>
+                {% if block.settings.is_featured %}<span class="comparison-badge">{{ block.settings.badge | default: 'Popular' }}</span>{% endif %}
+                <div class="comparison-col-name">{{ block.settings.name }}</div>
+                {% if block.settings.price != blank %}
+                  <div class="comparison-col-price">{{ block.settings.price }}</div>
+                {% endif %}
+                {% if block.settings.btn_label != blank %}
+                  <a href="{{ block.settings.btn_link | default: '#' }}" class="btn {% if block.settings.is_featured %}btn-accent{% else %}btn-outline{% endif %} btn-sm comparison-col-btn">{{ block.settings.btn_label }}</a>
+                {% endif %}
+              </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for block in row_blocks %}
+            <tr {{ block.shopify_attributes }}>
+              <td class="comparison-feature-name">{{ block.settings.feature }}</td>
+              {% assign values = block.settings.values | split: '|' %}
+              {% for col in col_blocks %}
+                {% assign val = values[forloop.index0] | strip %}
+                <td class="comparison-cell {% if col.settings.is_featured %}comparison-cell--featured{% endif %}">
+                  {% if val == 'true' or val == '✓' or val == 'yes' %}
+                    <span class="comparison-check" aria-label="Included">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                  {% elsif val == 'false' or val == '✗' or val == 'no' or val == '' %}
+                    <span class="comparison-x" aria-label="Not included">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </span>
+                  {% else %}
+                    <span>{{ val }}</span>
+                  {% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+.comparison-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.comparison-table { width: 100%; border-collapse: collapse; min-width: 500px; }
+.comparison-table th, .comparison-table td { padding: 1rem 1.25rem; text-align: center; border-bottom: 1px solid var(--color-border); }
+.comparison-feature-col, .comparison-feature-name { text-align: left !important; }
+.comparison-feature-name { font-size: var(--text-sm); color: var(--color-text-muted); }
+.comparison-table thead tr { border-bottom: 2px solid var(--color-border); }
+.comparison-col { vertical-align: top; }
+.comparison-col--featured { background: var(--color-accent-light); }
+.comparison-cell--featured { background: rgba(201, 169, 110, 0.06); }
+.comparison-badge {
+  display: inline-block;
+  background: var(--color-accent);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 0.625rem;
+  border-radius: var(--border-radius-full);
+  margin-bottom: 0.5rem;
+}
+.comparison-col-name { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 400; margin-bottom: 0.25rem; }
+.comparison-col-price { font-size: var(--text-2xl); font-weight: 600; color: var(--color-accent); margin-bottom: 0.875rem; }
+.comparison-col-btn { margin-top: 0.5rem; }
+.comparison-check { display: inline-flex; align-items: center; justify-content: center; color: #16A34A; }
+.comparison-x { display: inline-flex; align-items: center; justify-content: center; color: var(--color-primary-20); }
+.comparison-table tbody tr:hover { background: var(--color-primary-5); }
+.comparison-table tbody tr:hover .comparison-cell--featured { background: rgba(201,169,110,0.12); }
+</style>
+
+{% schema %}
+{
+  "name": "Comparison Table",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Compare Products"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "text",
+      "id": "feature_col_label",
+      "label": "Feature column label",
+      "default": "Features"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "default": "#FFFFFF"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Column (Product / Plan)",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name",
+          "default": "Standard"
+        },
+        {
+          "type": "text",
+          "id": "price",
+          "label": "Price"
+        },
+        {
+          "type": "text",
+          "id": "btn_label",
+          "label": "Button label"
+        },
+        {
+          "type": "url",
+          "id": "btn_link",
+          "label": "Button link"
+        },
+        {
+          "type": "checkbox",
+          "id": "is_featured",
+          "label": "Featured / highlighted",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Feature badge (e.g. Popular)",
+          "default": "Popular"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "name": "Feature Row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "feature",
+          "label": "Feature name",
+          "default": "Free Shipping"
+        },
+        {
+          "type": "text",
+          "id": "values",
+          "label": "Values (pipe-separated, one per column)",
+          "info": "Use 'true' or '\u2713' for checkmark, 'false' or '\u2717' for X, or any text. E.g. true|true|false",
+          "default": "true|true|false"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Comparison Table",
+      "blocks": [
+        {
+          "type": "column",
+          "settings": {
+            "name": "Basic",
+            "price": "$49"
+          }
+        },
+        {
+          "type": "column",
+          "settings": {
+            "name": "Pro",
+            "price": "$99",
+            "is_featured": true,
+            "btn_label": "Get Started"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "Free Shipping",
+            "values": "true|true"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "Priority Support",
+            "values": "false|true"
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "feature": "Exclusive Designs",
+            "values": "false|true"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

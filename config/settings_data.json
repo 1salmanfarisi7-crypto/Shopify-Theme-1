@@ -1,0 +1,22 @@
+{
+  "current": {
+    "color_primary": "#0A0A0A",
+    "color_secondary": "#2D2D2D",
+    "color_accent": "#C9A96E",
+    "color_text": "#1A1A1A",
+    "color_text_muted": "#6B6B6B",
+    "color_background": "#FAFAF8",
+    "color_surface": "#FFFFFF",
+    "color_border": "#E8E8E4",
+    "font_display": "'Cormorant Garamond', serif",
+    "font_body": "'DM Sans', sans-serif",
+    "font_scale": 100,
+    "page_width": 1280,
+    "border_radius": 8,
+    "button_style": "filled",
+    "button_radius": 4,
+    "cart_type": "drawer",
+    "cart_show_free_shipping_bar": true,
+    "cart_free_shipping_threshold": 100
+  }
+}

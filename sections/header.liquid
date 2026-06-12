@@ -1,0 +1,509 @@
+{% comment %}
+  Section: Header
+  Sticky header with logo, navigation, mega menu, search, cart
+{% endcomment %}
+
+{% assign main_menu = linklists[section.settings.menu] %}
+
+<header
+  class="site-header header-sticky"
+  x-data="{
+    scrolled: false,
+    megaMenu: null,
+    megaTimer: null,
+    openMega(id) { clearTimeout(this.megaTimer); this.megaMenu = id; },
+    closeMega() { this.megaTimer = setTimeout(() => { this.megaMenu = null; }, 120); }
+  }"
+  :class="{ 'header-scrolled': scrolled }"
+  @scroll.window.passive="scrolled = window.scrollY > 10"
+>
+  <div class="header-inner container">
+
+    <!-- Mobile Menu Toggle -->
+    <button
+      class="header-menu-toggle hide-desktop"
+      @click="menuOpen = !menuOpen"
+      :aria-expanded="menuOpen"
+      aria-label="Toggle menu"
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <template x-if="!menuOpen"><g><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></g></template>
+        <template x-if="menuOpen"><g><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></g></template>
+      </svg>
+    </button>
+
+    <!-- Logo -->
+    <a href="/" class="header-logo" aria-label="{{ shop.name }}">
+      {% if section.settings.logo %}
+        <img
+          src="{{ section.settings.logo | image_url: width: 240 }}"
+          alt="{{ shop.name }}"
+          width="{{ section.settings.logo_width }}"
+          height="auto"
+          loading="eager"
+          fetchpriority="high"
+        >
+      {% else %}
+        <span class="header-logo-text">{{ shop.name }}</span>
+      {% endif %}
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav class="header-nav hide-mobile" aria-label="Main navigation" role="navigation">
+      <ul class="nav-list" role="list">
+        {% for link in main_menu.links %}
+          {% assign has_children = false %}
+          {% if link.links.size > 0 %}{% assign has_children = true %}{% endif %}
+
+          <li
+            class="nav-item {% if has_children %}has-mega{% endif %}"
+            @mouseenter="{% if has_children %}openMega('{{ link.handle }}'){% endif %}"
+            @mouseleave="{% if has_children %}closeMega(){% endif %}"
+          >
+            <a
+              href="{{ link.url }}"
+              class="nav-link {% if link.active %}is-active{% endif %}"
+              {% if has_children %}aria-haspopup="true" :aria-expanded="megaMenu === '{{ link.handle }}'{% endif %}"
+            >
+              {{ link.title }}
+              {% if has_children %}
+                <svg class="nav-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              {% endif %}
+            </a>
+
+            {% if has_children %}
+              <div
+                class="mega-menu"
+                x-show="megaMenu === '{{ link.handle }}'"
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                @mouseenter="openMega('{{ link.handle }}')"
+                @mouseleave="closeMega()"
+                style="display:none;"
+                role="menu"
+              >
+                <div class="mega-menu-inner container">
+                  <div class="mega-menu-grid">
+                    {% for child in link.links %}
+                      <div class="mega-col">
+                        <a href="{{ child.url }}" class="mega-col-title" role="menuitem">{{ child.title }}</a>
+                        {% if child.links.size > 0 %}
+                          <ul class="mega-sub" role="list">
+                            {% for grandchild in child.links %}
+                              <li>
+                                <a href="{{ grandchild.url }}" class="mega-sub-link {% if grandchild.active %}is-active{% endif %}" role="menuitem">
+                                  {{ grandchild.title }}
+                                </a>
+                              </li>
+                            {% endfor %}
+                          </ul>
+                        {% endif %}
+                      </div>
+                    {% endfor %}
+
+                    {% if section.settings.show_mega_image and section.settings.mega_image %}
+                      <div class="mega-promo">
+                        <a href="{{ section.settings.mega_image_link | default: '#' }}" class="mega-promo-card">
+                          <img
+                            src="{{ section.settings.mega_image | image_url: width: 280 }}"
+                            alt="{{ section.settings.mega_image_title }}"
+                            width="280"
+                            loading="lazy"
+                          >
+                          <div class="mega-promo-content">
+                            {% if section.settings.mega_image_eyebrow != blank %}
+                              <p class="text-caption" style="color:var(--color-accent)">{{ section.settings.mega_image_eyebrow }}</p>
+                            {% endif %}
+                            {% if section.settings.mega_image_title != blank %}
+                              <p class="mega-promo-title">{{ section.settings.mega_image_title }}</p>
+                            {% endif %}
+                          </div>
+                        </a>
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+
+    <!-- Header Actions -->
+    <div class="header-actions">
+      <!-- Search -->
+      <button
+        class="header-action-btn"
+        @click="searchOpen = true"
+        aria-label="Open search"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+
+      {% if shop.customer_accounts_enabled %}
+        <a
+          href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}"
+          class="header-action-btn hide-mobile"
+          aria-label="{% if customer %}My Account{% else %}Sign In{% endif %}"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </a>
+      {% endif %}
+
+      <!-- Cart -->
+      <button
+        class="header-action-btn header-cart-btn"
+        @click="cartOpen = true"
+        aria-label="Open cart"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="cart-count" data-cart-count {% if cart.item_count == 0 %}hidden{% endif %}>{{ cart.item_count }}</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Drawer Menu -->
+<div
+  class="mobile-menu"
+  x-show="menuOpen"
+  x-transition:enter="transition ease-out duration-300"
+  x-transition:enter-start="opacity-0 -translate-x-full"
+  x-transition:enter-end="opacity-100 translate-x-0"
+  x-transition:leave="transition ease-in duration-200"
+  x-transition:leave-start="opacity-100 translate-x-0"
+  x-transition:leave-end="opacity-0 -translate-x-full"
+  style="display:none;"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Main navigation"
+>
+  <div class="mobile-menu-header">
+    {% if section.settings.logo %}
+      <img src="{{ section.settings.logo | image_url: width: 160 }}" alt="{{ shop.name }}" width="120">
+    {% else %}
+      <span class="header-logo-text">{{ shop.name }}</span>
+    {% endif %}
+    <button @click="menuOpen = false" aria-label="Close menu" class="mobile-menu-close">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <nav class="mobile-nav">
+    {% for link in main_menu.links %}
+      <div x-data="{ open: false }">
+        <div class="mobile-nav-item">
+          <a href="{{ link.url }}" class="mobile-nav-link {% if link.active %}is-active{% endif %}">{{ link.title }}</a>
+          {% if link.links.size > 0 %}
+            <button class="mobile-nav-expand" @click="open = !open" :aria-expanded="open" aria-label="Expand {{ link.title }}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" :style="open ? 'transform:rotate(180deg)' : ''"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          {% endif %}
+        </div>
+        {% if link.links.size > 0 %}
+          <div class="mobile-subnav" x-show="open" x-transition style="display:none;">
+            {% for child in link.links %}
+              <a href="{{ child.url }}" class="mobile-subnav-link {% if child.active %}is-active{% endif %}">{{ child.title }}</a>
+              {% for grandchild in child.links %}
+                <a href="{{ grandchild.url }}" class="mobile-subnav-link mobile-subnav-link--deep {% if grandchild.active %}is-active{% endif %}">{{ grandchild.title }}</a>
+              {% endfor %}
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </nav>
+
+  <div class="mobile-menu-footer">
+    {% if shop.customer_accounts_enabled %}
+      <a href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}" class="mobile-footer-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        {% if customer %}My Account{% else %}Sign In{% endif %}
+      </a>
+    {% endif %}
+    {% render 'social-icons', size: 18 %}
+  </div>
+</div>
+
+<style>
+/* ---- Header ---- */
+.site-header {
+  background: {{ section.settings.bg_color }};
+  {% if section.settings.transparent_header %}
+  background: transparent;
+  {% endif %}
+  transition: background var(--transition-base), box-shadow var(--transition-base);
+  z-index: var(--z-header);
+}
+.header-scrolled {
+  background: var(--color-surface) !important;
+  box-shadow: var(--shadow-sm);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: {{ section.settings.header_height }}px;
+  gap: 1.5rem;
+}
+.header-logo { flex-shrink: 0; }
+.header-logo-text {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  color: {{ section.settings.text_color }};
+  letter-spacing: -0.02em;
+}
+.header-scrolled .header-logo-text { color: var(--color-primary); }
+img.header-logo img { max-height: {{ section.settings.logo_width }}px; }
+
+/* Nav */
+.header-nav { flex: 1; display: flex; justify-content: center; }
+.nav-list { display: flex; align-items: center; gap: 0.25rem; }
+.nav-item { position: static; }
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.5rem 0.875rem;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: {{ section.settings.text_color }};
+  transition: color var(--transition-fast);
+  border-radius: var(--border-radius);
+  white-space: nowrap;
+}
+.header-scrolled .nav-link { color: var(--color-text); }
+.nav-link:hover, .nav-link.is-active { color: var(--color-accent); }
+.nav-chevron { transition: transform var(--transition-fast); flex-shrink: 0; }
+.nav-item:hover .nav-chevron { transform: rotate(180deg); }
+
+/* Mega Menu */
+.mega-menu {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: auto;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+  padding-block: 2rem;
+  z-index: var(--z-dropdown);
+}
+.mega-menu-grid {
+  display: flex;
+  gap: 3rem;
+  align-items: flex-start;
+}
+.mega-col { min-width: 140px; }
+.mega-col-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text);
+  margin-bottom: 0.75rem;
+  display: block;
+}
+.mega-col-title:hover { color: var(--color-accent); }
+.mega-sub { display: flex; flex-direction: column; gap: 0.5rem; }
+.mega-sub-link { font-size: var(--text-sm); color: var(--color-text-muted); transition: color var(--transition-fast); }
+.mega-sub-link:hover, .mega-sub-link.is-active { color: var(--color-accent); }
+.mega-promo { margin-left: auto; }
+.mega-promo-card { display: block; border-radius: var(--border-radius-lg); overflow: hidden; position: relative; width: 220px; }
+.mega-promo-card img { width: 100%; aspect-ratio: 3/4; object-fit: cover; }
+.mega-promo-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1rem;
+  background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 100%);
+  color: white;
+}
+.mega-promo-title { font-family: var(--font-display); font-size: var(--text-lg); margin-top: 0.25rem; }
+
+/* Header Actions */
+.header-actions { display: flex; align-items: center; gap: 0.25rem; flex-shrink: 0; }
+.header-action-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: {{ section.settings.text_color }};
+  border-radius: var(--border-radius);
+  transition: all var(--transition-fast);
+  position: relative;
+}
+.header-scrolled .header-action-btn { color: var(--color-text); }
+.header-action-btn:hover { background: var(--color-primary-5); color: var(--color-accent); }
+.cart-count {
+  position: absolute;
+  top: 6px;
+  right: 5px;
+  width: 16px;
+  height: 16px;
+  background: var(--color-accent);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.header-menu-toggle { color: {{ section.settings.text_color }}; padding: 0.5rem; }
+.header-scrolled .header-menu-toggle { color: var(--color-text); }
+
+/* Mobile Menu */
+.mobile-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(320px, 100vw);
+  background: var(--color-surface);
+  z-index: var(--z-drawer);
+  box-shadow: var(--shadow-xl);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.mobile-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.mobile-menu-close { padding: 0.25rem; color: var(--color-text); }
+.mobile-nav { flex: 1; padding: 0.75rem 0; }
+.mobile-nav-item { display: flex; align-items: center; justify-content: space-between; }
+.mobile-nav-link {
+  flex: 1;
+  display: block;
+  padding: 0.875rem 1.5rem;
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--color-text);
+  transition: color var(--transition-fast);
+}
+.mobile-nav-link:hover, .mobile-nav-link.is-active { color: var(--color-accent); }
+.mobile-nav-expand { padding: 0.875rem 1.5rem; color: var(--color-text-muted); transition: transform var(--transition-base); }
+.mobile-subnav { padding: 0 0 0.5rem 0; background: var(--color-primary-5); }
+.mobile-subnav-link {
+  display: block;
+  padding: 0.6rem 2rem;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast);
+}
+.mobile-subnav-link:hover, .mobile-subnav-link.is-active { color: var(--color-accent); }
+.mobile-subnav-link--deep { padding-left: 3rem; }
+.mobile-menu-footer {
+  padding: 1.5rem;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.mobile-footer-link { display: flex; align-items: center; gap: 0.625rem; font-size: var(--text-sm); font-weight: 500; color: var(--color-text); }
+</style>
+
+{% schema %}
+{
+  "name": "Header",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo width (px)",
+      "min": 60,
+      "max": 260,
+      "step": 10,
+      "default": 140
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Navigation menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "range",
+      "id": "header_height",
+      "label": "Header height (px)",
+      "min": 56,
+      "max": 100,
+      "step": 4,
+      "default": 72
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#FAFAF8"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text / icon color",
+      "default": "#1A1A1A"
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_header",
+      "label": "Transparent on hero sections",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Mega menu promo"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mega_image",
+      "label": "Show promo image in mega menu",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "mega_image",
+      "label": "Promo image"
+    },
+    {
+      "type": "text",
+      "id": "mega_image_eyebrow",
+      "label": "Promo eyebrow text"
+    },
+    {
+      "type": "text",
+      "id": "mega_image_title",
+      "label": "Promo title"
+    },
+    {
+      "type": "url",
+      "id": "mega_image_link",
+      "label": "Promo link"
+    }
+  ],
+  "presets": [
+    { "name": "Header" }
+  ]
+}
+{% endschema %}
